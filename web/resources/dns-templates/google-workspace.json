@@ -1,0 +1,22 @@
+{
+    "serviceId": "google-workspace",
+    "serviceName": "Google Workspace",
+    "version": 1,
+    "description": "Email for the domain with Google Workspace (Gmail): its MX record, SPF, and the verification and DKIM records when you have them.",
+    "records": [
+        { "type": "MX", "host": "@", "pointsTo": "smtp.google.com", "priority": 1, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:_spf.google.com" },
+        { "type": "TXT", "host": "@", "data": "google-site-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" },
+        { "type": "TXT", "host": "%dkimSelector%._domainkey", "data": "%dkim%", "ttl": 3600, "txtConflictMatchingMode": "All" }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "optional": true, "strip": "google-site-verification=", "example": "rXOxyZounnZasA8Z7oaD3c14JdjS9aKSWvsR1EbUSIQ" },
+            "dkimSelector": { "kind": "dkim_selector", "optional": true, "default": "google", "example": "google" },
+            "dkim": { "kind": "dkim", "optional": true, "example": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx0example" }
+        }
+    }
+}

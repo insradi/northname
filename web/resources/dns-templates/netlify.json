@@ -1,0 +1,18 @@
+{
+    "serviceId": "netlify",
+    "serviceName": "Netlify",
+    "version": 1,
+    "description": "A Netlify site on the domain: the A record for the domain itself, and www.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "75.2.60.5", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "%site%.netlify.app", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/",
+        "checked": "2026-09-28",
+        "variables": {
+            "site": { "kind": "site", "example": "your-site" }
+        }
+    }
+}

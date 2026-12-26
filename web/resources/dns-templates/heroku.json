@@ -1,0 +1,18 @@
+{
+    "serviceId": "heroku",
+    "serviceName": "Heroku",
+    "version": 1,
+    "description": "A Heroku app on a name under the domain, pointed at the DNS target Heroku shows.",
+    "hostRequired": true,
+    "records": [
+        { "type": "CNAME", "host": "@", "pointsTo": "%target%", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://devcenter.heroku.com/articles/custom-domains",
+        "checked": "2026-09-28",
+        "variables": {
+            "target": { "kind": "target", "example": "fierce-river-1234.herokudns.com" }
+        }
+    }
+}

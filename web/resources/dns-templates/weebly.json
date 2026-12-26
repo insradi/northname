@@ -1,0 +1,18 @@
+{
+    "serviceId": "weebly",
+    "serviceName": "Weebly",
+    "version": 1,
+    "description": "A Weebly site on the domain: the domain and www pointed at the address Weebly shows in your account.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "%ip%", "ttl": 3600 },
+        { "type": "A", "host": "www", "pointsTo": "%ip%", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://www.weebly.com/app/help/us/en/topics/connect-a-domain-you-already-own",
+        "checked": "2026-09-28",
+        "variables": {
+            "ip": { "kind": "ip", "example": "199.34.228.59" }
+        }
+    }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://northname.example/protocol/node/v1/result.request.schema.json",
+  "title": "Job result (worker to server)",
+  "description": "POST /internal/node/v1/jobs/{id}/result. Answers: 200 {status: accepted|duplicate}, 404 unknown job, 409 lease lost (don't retry), 422 invalid.",
+  "type": "object",
+  "required": ["lease_token", "status"],
+  "properties": {
+    "lease_token": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": { "enum": ["succeeded", "failed"] },
+    "result": { "type": ["object", "array", "null"], "description": "For succeeded: the command's result from commands.schema.json ({} for commands without data)." },
+    "error": {
+      "type": "object",
+      "required": ["kind", "code", "message"],
+      "properties": {
+        "kind": {
+          "enum": ["retryable", "permanent", "needs_human"],
+          "description": "retryable: temporary (connection lost, 2400/2502 codes); permanent: the registry said no; needs_human: neither retry nor refund is safe."
+        },
+        "code": { "type": "string", "maxLength": 50, "description": "Stable snake_case code, e.g. domain_not_available, object_not_found, auth_code_invalid." },
+        "message": { "type": "string", "maxLength": 1000, "description": "Shown to staff. Never credentials or auth codes." },
+        "retry_after": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  },
+  "if": { "properties": { "status": { "const": "failed" } } },
+  "then": { "required": ["error"] }
+}

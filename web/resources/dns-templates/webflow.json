@@ -1,0 +1,19 @@
+{
+    "serviceId": "webflow",
+    "serviceName": "Webflow",
+    "version": 1,
+    "description": "A Webflow site on the domain: the A record, www and the one-time verification record.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "198.202.211.1", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "cdn.webflow.com", "ttl": 3600 },
+        { "type": "TXT", "host": "_webflow", "data": "one-time-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "All" }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://help.webflow.com/hc/en-us/articles/33961239562387-Manually-connect-a-custom-domain",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "optional": true, "strip": "one-time-verification=", "example": "0123abcd-4567-89ef-0123-456789abcdef" }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "serviceId": "google-search-console",
+    "serviceName": "Google Search Console",
+    "version": 1,
+    "description": "Google's domain verification record, for Search Console and other Google services.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "google-site-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" }
+    ],
+    "northname": {
+        "category": "verification",
+        "docs": "https://support.google.com/webmasters/answer/9008080",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "strip": "google-site-verification=", "example": "rXOxyZounnZasA8Z7oaD3c14JdjS9aKSWvsR1EbUSIQ" }
+        }
+    }
+}

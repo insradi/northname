@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://northname.example/protocol/node/v1/commands.schema.json",
+  "title": "Node job commands: payloads and results",
+  "description": "For each command X: $defs['X.payload'] is the job payload, $defs['X.result'] the result the worker reports. Domain names are ASCII (punycode), lowercase, no trailing dot. Dates are ISO 8601 (renew: current_expiry is YYYY-MM-DD).",
+  "$defs": {
+    "domain_name": { "type": "string", "pattern": "^[a-z0-9.-]+$", "maxLength": 253 },
+    "nameserver": {
+      "type": "object",
+      "required": ["hostname", "addresses"],
+      "properties": {
+        "hostname": { "$ref": "#/$defs/domain_name" },
+        "addresses": { "type": "array", "items": { "type": "string" }, "description": "Glue IPv4/IPv6, only for hosts inside the domain." }
+      }
+    },
+    "ds_record": {
+      "type": "object",
+      "required": ["key_tag", "algorithm", "digest_type", "digest"],
+      "properties": {
+        "key_tag": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "algorithm": { "type": "integer" },
+        "digest_type": { "type": "integer" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]+$" }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "required": ["contact_id", "type", "name", "email", "address", "registry_data"],
+      "properties": {
+        "contact_id": { "type": ["integer", "null"], "description": "Northname's contact ID: key for the worker's registry contact handle." },
+        "type": { "enum": ["person", "organization"] },
+        "name": { "type": "string" },
+        "first_name": { "type": ["string", "null"], "description": "People: Traficom wants first and last name separately (P26)." },
+        "last_name": { "type": ["string", "null"] },
+        "registry_handle": { "type": ["string", "null"], "maxLength": 64, "description": "The registry's own ID for this contact, when server knows it (Traficom assigns IDs such as C5195177). The worker updates the record when the contact changed, or creates one when this is null." },
+        "organization": { "type": ["string", "null"] },
+        "registration_number": { "type": ["string", "null"] },
+        "email": { "type": "string" },
+        "phone": { "type": ["string", "null"] },
+        "address": {
+          "type": "object",
+          "required": ["line1", "city", "country_code"],
+          "properties": {
+            "line1": { "type": "string" },
+            "line2": { "type": ["string", "null"] },
+            "city": { "type": "string" },
+            "postal_code": { "type": ["string", "null"] },
+            "state": { "type": ["string", "null"] },
+            "country_code": { "type": "string", "pattern": "^[A-Z]{2}$" }
+          }
+        },
+        "registry_data": {
+          "type": "object",
+          "description": "Registry-specific fields, from the contact's encrypted registry_data. Personal data: never log. For .fi (Traficom, P26), all optional: fi_is_finnish (default: country is FI), fi_holder_type 0-7 (0 person, 1 company, 2 association, 3 institution, 4 political party, 5 municipality, 6 government, 7 public community; default from type), fi_identity (Finnish personal identity code, required for Finnish people), fi_birth_date (YYYY-MM-DD, required for people outside Finland). Companies and other organisations need registration_number.",
+          "properties": {
+            "fi_is_finnish": { "type": "boolean" },
+            "fi_holder_type": { "type": "integer", "minimum": 0, "maximum": 7 },
+            "fi_identity": { "type": "string" },
+            "fi_birth_date": { "type": "string", "format": "date" }
+          }
+        }
+      }
+    },
+    "contact_set": {
+      "type": "object",
+      "required": ["registrant"],
+      "properties": {
+        "registrant": { "$ref": "#/$defs/contact" },
+        "admin": { "oneOf": [{ "$ref": "#/$defs/contact" }, { "type": "null" }] },
+        "tech": { "oneOf": [{ "$ref": "#/$defs/contact" }, { "type": "null" }] },
+        "billing": { "oneOf": [{ "$ref": "#/$defs/contact" }, { "type": "null" }] }
+      }
+    },
+    "domain_info": {
+      "type": "object",
+      "required": ["domain", "registry_id", "created_at", "expires_at", "nameservers", "transfer_locked", "ds_records", "statuses"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain_name" },
+        "registry_id": { "type": ["string", "null"] },
+        "created_at": { "type": ["string", "null"], "format": "date-time" },
+        "expires_at": { "type": ["string", "null"], "format": "date-time" },
+        "nameservers": { "type": "array", "items": { "$ref": "#/$defs/nameserver" } },
+        "transfer_locked": { "type": "boolean" },
+        "ds_records": { "type": "array", "items": { "$ref": "#/$defs/ds_record" } },
+        "statuses": { "type": "array", "items": { "type": "string" }, "description": "EPP status values, e.g. ok, clientTransferProhibited." }
+      }
+    },
+    "transfer_info": {
+      "type": "object",
+      "required": ["domain", "state", "expires_at", "registry_id"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain_name" },
+        "state": { "enum": ["pending", "completed", "rejected", "cancelled"] },
+        "expires_at": { "type": ["string", "null"], "format": "date-time" },
+        "registry_id": { "type": ["string", "null"] }
+      }
+    },
+    "availability": {
+      "type": "object",
+      "required": ["domain", "available", "premium", "reason"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain_name" },
+        "available": { "type": "boolean" },
+        "premium": { "type": "boolean" },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "contact_handles": {
+      "type": "array",
+      "description": "Registry contact IDs the worker created or used, so server can store them (contact_registry_handles).",
+      "items": {
+        "type": "object",
+        "required": ["contact_id", "handle"],
+        "properties": {
+          "contact_id": { "type": "integer" },
+          "handle": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" }
+        }
+      }
+    },
+    "empty": { "type": ["object", "array"], "maxProperties": 0, "maxItems": 0 },
+    "domain_only": { "type": "object", "required": ["domain"], "properties": { "domain": { "$ref": "#/$defs/domain_name" } } },
+
+    "domain.check.payload": {
+      "type": "object", "required": ["domains"],
+      "properties": { "domains": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/domain_name" } } }
+    },
+    "domain.check.result": {
+      "type": "object", "required": ["results"],
+      "properties": { "results": { "type": "array", "items": { "$ref": "#/$defs/availability" } } }
+    },
+
+    "domain.create.payload": {
+      "type": "object", "required": ["domain", "years", "contacts", "nameservers"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain_name" },
+        "years": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "contacts": { "$ref": "#/$defs/contact_set" },
+        "nameservers": { "type": "array", "items": { "$ref": "#/$defs/nameserver" } }
+      }
+    },
+    "domain.create.result": {
+      "allOf": [
+        { "$ref": "#/$defs/domain_info" },
+        { "type": "object", "properties": { "contact_handles": { "$ref": "#/$defs/contact_handles" } } }
+      ]
+    },
+
+    "domain.renew.payload": {
+      "type": "object", "required": ["domain", "years", "current_expiry"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain_name" },
+        "years": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "current_expiry": { "type": "string", "format": "date", "description": "EPP curExpDate: a stale value must be refused, so a repeated renewal can't add a second period." }
+      }
+    },
+    "domain.renew.result": { "$ref": "#/$defs/domain_info" },
+
+    "domain.transfer.payload": {
+      "type": "object", "required": ["domain", "auth_code", "years", "contacts"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain_name" },
+        "auth_code": { "type": "string", "description": "Secret: never log." },
+        "years": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "contacts": { "oneOf": [{ "$ref": "#/$defs/contact_set" }, { "type": "null" }] },
+        "nameservers": { "type": "array", "items": { "$ref": "#/$defs/nameserver" }, "description": "Those the domain has in the DNS before the transfer. Put back only if the registry has none afterwards." }
+      }
+    },
+    "domain.transfer.result": { "$ref": "#/$defs/transfer_info" },
+
+    "domain.transfer_status.payload": { "$ref": "#/$defs/domain_only" },
+    "domain.transfer_status.result": { "$ref": "#/$defs/transfer_info" },
+
+    "domain.info.payload": { "$ref": "#/$defs/domain_only" },
+    "domain.info.result": { "$ref": "#/$defs/domain_info" },
+
+    "domain.update_nameservers.payload": {
+      "type": "object", "required": ["domain", "nameservers"],
+      "properties": { "domain": { "$ref": "#/$defs/domain_name" }, "nameservers": { "type": "array", "items": { "$ref": "#/$defs/nameserver" } } }
+    },
+    "domain.update_nameservers.result": { "$ref": "#/$defs/empty" },
+
+    "domain.update_contacts.payload": {
+      "type": "object", "required": ["domain", "contacts"],
+      "properties": { "domain": { "$ref": "#/$defs/domain_name" }, "contacts": { "$ref": "#/$defs/contact_set" } }
+    },
+    "domain.update_contacts.result": {
+      "type": "object",
+      "properties": { "contact_handles": { "$ref": "#/$defs/contact_handles" } }
+    },
+
+    "domain.change_holder.payload": {
+      "type": "object", "required": ["domain", "contacts", "holder_key"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain_name" },
+        "contacts": { "$ref": "#/$defs/contact_set" },
+        "holder_key": { "type": ["string", "null"], "description": "Secret: never log. The key the registry emailed to the present holder; null to try without, which makes the registry send one if it wants one." }
+      },
+      "description": "Another person or organisation becomes the holder. A change that is already made is not an error."
+    },
+    "domain.change_holder.result": {
+      "type": "object", "required": ["state"],
+      "properties": {
+        "state": { "enum": ["done", "key_sent"], "description": "key_sent: the registry has emailed the present holder a key, and nothing has changed yet." },
+        "contact_handles": { "$ref": "#/$defs/contact_handles" }
+      }
+    },
+
+    "domain.add_ds.payload": {
+      "type": "object", "required": ["domain", "ds"],
+      "properties": { "domain": { "$ref": "#/$defs/domain_name" }, "ds": { "$ref": "#/$defs/ds_record" } },
+      "description": "Adding a DS record that already exists is not an error."
+    },
+    "domain.add_ds.result": { "$ref": "#/$defs/empty" },
+
+    "domain.remove_ds.payload": {
+      "type": "object", "required": ["domain", "ds"],
+      "properties": { "domain": { "$ref": "#/$defs/domain_name" }, "ds": { "$ref": "#/$defs/ds_record" } },
+      "description": "Removing a DS record that doesn't exist is not an error."
+    },
+    "domain.remove_ds.result": { "$ref": "#/$defs/empty" },
+
+    "domain.set_lock.payload": {
+      "type": "object", "required": ["domain", "locked"],
+      "properties": { "domain": { "$ref": "#/$defs/domain_name" }, "locked": { "type": "boolean" } }
+    },
+    "domain.set_lock.result": { "$ref": "#/$defs/empty" },
+
+    "domain.auth_code.payload": { "$ref": "#/$defs/domain_only" },
+    "domain.auth_code.result": {
+      "type": "object", "required": ["auth_code"],
+      "properties": { "auth_code": { "type": "string", "minLength": 1, "description": "Secret: never log." } }
+    },
+
+    "domain.list.payload": { "$ref": "#/$defs/empty" },
+    "domain.list.result": {
+      "type": "object", "required": ["domains"],
+      "properties": { "domains": { "type": "array", "items": { "$ref": "#/$defs/domain_info" } } }
+    },
+
+    "config.set_secret.payload": {
+      "type": "object", "required": ["key", "salt", "sealed"],
+      "properties": {
+        "key": { "enum": ["fi_epp_password"] },
+        "salt": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "sealed": { "type": "string", "description": "base64 of libsodium crypto_box_seal(value, worker public key)." }
+      }
+    },
+    "config.set_secret.result": {
+      "type": "object", "required": ["key", "fingerprint", "applied_at"],
+      "properties": {
+        "key": { "type": "string" },
+        "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "First 16 hex characters of sha256(salt + value)." },
+        "applied_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

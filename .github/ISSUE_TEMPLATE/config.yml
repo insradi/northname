@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A security hole
+    url: https://github.com/insradi/northname/security/advisories/new
+    about: Please tell in private first. SECURITY.md says how it goes on.

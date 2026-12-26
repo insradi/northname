@@ -1,0 +1,32 @@
+# This installation's own: its addresses, the host keys it knows, and what its runs left behind
+/infra/hosts.conf
+/infra/known_hosts
+/infra/logs/
+/infra/state/
+/docs/traficom/
+/web/resources/certificates/*.crt
+
+# Fetched or made when it is built. With the whole path: "vendor/" alone would leave out resources/views/vendor as well, and
+# with it the templates of every email.
+/web/vendor/
+/web/node_modules/
+/epp-worker/vendor/
+/web/storage/
+/web/public/build/
+/web/public/hot
+/web/public/css/
+/web/public/js/
+/web/public/fonts/
+/web/bootstrap/cache/*.php
+/web/bootstrap/cache/filament/
+/web/.env
+.phpunit.cache/
+.phpunit.result.cache
+
+# Editors and systems, and whoever's own notes
+.idea/
+.vscode/
+.claude/
+CLAUDE.local.md
+.DS_Store
+*.swp

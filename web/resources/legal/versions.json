@@ -1,0 +1,22 @@
+{
+    "terms": {
+        "version": "2026-12-24",
+        "sha256": "f043643c33698b56b0b05981986ec1e818f88f43fb54fd7a0bf9b455dae26676"
+    },
+    "refunds": {
+        "version": "2026-12-24",
+        "sha256": "2c4f4d26793f1e917a5a7a0b07403f3ee80aa5836ca4fbe63884d0b377d26064"
+    },
+    "privacy": {
+        "version": "2026-12-25",
+        "sha256": "a1d650a2f4619cdbe1cfa633d5a7a754b0bb9269a78cf3109770c075ff0a81f9"
+    },
+    "cookies": {
+        "version": "2026-12-22",
+        "sha256": "2017aa4be19b6f09e1555ae069466ef06758a5659c8e28e90451ad917b824204"
+    },
+    "abuse-policy": {
+        "version": "2026-12-22",
+        "sha256": "83d7cd9ff91e97bbb8422dcfca2581b5f448a3f5ce2590d533b8dac80d0ab929"
+    }
+}

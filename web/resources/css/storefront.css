@@ -1,0 +1,522 @@
+/* Storefront (P14): ported from storefront/index.html. Plain CSS on purpose. Since P40 the sign-in pages and the
+   client area use it too. */
+:root{
+  --ground:#EDF1EF; --surface:#F9FBFA; --ink:#102029; --muted:#56676C; --line:#CAD4D2;
+  --accent:#1F5E8C; --accent-ink:#FFFFFF; --accent-soft:#DCE8F0;
+  --ok:#2C7A57; --ok-soft:#DDEEE5; --taken:#9B4332; --taken-soft:#F2E1DC;
+  --ok-ink:#1F6446;
+  --contour:rgba(31,94,140,.28); --contour-strong:rgba(31,94,140,.55);
+  --display:"Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body:"Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --wrap:1120px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0C151A; --surface:#121E24; --ink:#E2EBEA; --muted:#8FA1A4; --line:#23343B;
+    --accent:#86BAE0; --accent-ink:#0C151A; --accent-soft:#18303F;
+    --ok:#7CC6A1; --ok-soft:#15302A; --taken:#E39A86; --taken-soft:#35201B;
+    --ok-ink:#7CC6A1;
+    --contour:rgba(134,186,224,.20); --contour-strong:rgba(134,186,224,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0C151A; --surface:#121E24; --ink:#E2EBEA; --muted:#8FA1A4; --line:#23343B;
+  --accent:#86BAE0; --accent-ink:#0C151A; --accent-soft:#18303F;
+  --ok:#7CC6A1; --ok-soft:#15302A; --taken:#E39A86; --taken-soft:#35201B;
+  --ok-ink:#7CC6A1;
+  --contour:rgba(134,186,224,.20); --contour-strong:rgba(134,186,224,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+.checkout-form{max-width:760px}
+.panel{margin-top:24px;padding:22px clamp(16px,3vw,28px);border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.panel h2{font-size:20px;font-weight:600;margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:14px}
+.field{display:flex;flex-direction:column;gap:6px;border:0;padding:0;margin:0}
+.field.wide{grid-column:1 / -1}
+.field label,.field legend{font-size:14px;font-weight:500}
+.field legend{padding:0}
+.field input,.field select{font:16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0}
+.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.field input[aria-invalid]{border-color:var(--taken)}
+.choice{display:flex;align-items:flex-start;gap:10px;margin-top:10px;font-size:15px}
+.choice input{flex:none;width:16px;height:16px;min-width:16px;margin:4px 0 0;padding:0}
+.field label.choice{font-size:15px;font-weight:400}
+.fine{font-size:13px;color:var(--muted);margin-top:8px}
+.error{font-size:13px;color:var(--taken)}
+.problem{margin-top:20px;padding:12px 16px;border-radius:8px;background:var(--taken-soft);color:var(--taken)}
+@media (max-width:640px){.form-grid{grid-template-columns:minmax(0,1fr)}}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--ground) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:60px}
+/* The shop's name, set in small letters whatever it is called; a logo of one's own replaces it in layouts/storefront. */
+.mark{text-transform:lowercase;display:flex;align-items:baseline;gap:6px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.02em}
+.mark svg{align-self:center}
+.nav{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.nav a,.account-link{text-decoration:none;color:var(--muted)}
+.nav a:hover,.account-link:hover{color:var(--ink)}
+.account-link{font-size:14px;white-space:nowrap}
+.langs{display:flex;gap:2px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+/* Large enough to hit with a finger (WCAG 2.5.8). */
+.langs a{min-width:24px;line-height:24px;text-align:center;text-decoration:none;color:var(--muted)}
+.langs a[aria-current]{color:var(--ink);font-weight:500}
+.cart{font-family:var(--mono);font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap}
+.cart b{color:var(--accent);font-weight:500}
+/* What there is no room for beside the name goes into a menu, step by step: the shop's pages, then the way to sign in, and on a
+   phone the languages (P73). Each link is in one of the two places, never in neither: scripts/quality/check.mjs looks. */
+.menu{display:none}
+.menu summary{display:flex;align-items:center;justify-content:center;width:42px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.menu[open] .lines,.menu:not([open]) .cross{display:none}
+.menu-panel{position:absolute;top:calc(100% + 8px);right:clamp(16px,4vw,40px);width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 18px 40px -24px rgba(16,32,41,.35)}
+.menu-panel a{display:block;padding:10px 12px;border-radius:6px;color:var(--ink);font-size:16px;text-decoration:none}
+.menu-panel a:hover{background:var(--accent-soft)}
+.menu-panel .account-link,.menu-panel .langs{display:none}
+.menu-panel .account-link{margin-bottom:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;text-align:center}
+.menu-panel .account-link:hover{background:var(--accent);filter:brightness(1.08)}
+.menu-panel .langs{gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.menu-panel .langs a{flex:1;padding:8px;color:var(--muted);font-size:13px}
+.menu-panel .langs a[aria-current]{background:var(--ground);color:var(--ink)}
+/* The links are wider in Finnish and Swedish than in English. */
+@media (max-width:940px){.nav{display:none}.top .wrap > .langs{margin-left:auto}.menu{display:block}}
+@media (max-width:760px){.top .wrap > .account-link{display:none}.menu-panel .account-link{display:block}}
+@media (max-width:480px){.top .wrap > .langs{display:none}.menu-panel .langs{display:flex}.top .cart{margin-left:auto}}
+/* A small phone: "Ostoskori" and "Varukorg" take more room than "Cart". */
+@media (max-width:400px){.top .wrap{gap:12px}.cart{padding-inline:9px}}
+@media (max-width:360px){.top .wrap{gap:8px}.mark{font-size:18px}.cart{font-size:12px;padding-inline:7px}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+#chart{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;padding-block:72px 56px}
+.coords{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.hero h1{font-size:clamp(44px,7.4vw,92px);line-height:.95;font-weight:600;max-width:11ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{margin-top:22px;max-width:52ch;font-size:18px;color:var(--muted)}
+
+.search{margin-top:34px;max-width:720px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px -24px rgba(16,32,41,.35)}
+.search form{display:flex;align-items:center;gap:8px;padding:8px}
+.search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 20px/1.2 var(--body);padding:12px 10px}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:none}
+.search form:focus-within{box-shadow:inset 0 0 0 2px var(--accent);border-radius:9px}
+.btn{display:inline-block;font:600 15px var(--body);border:0;border-radius:7px;padding:13px 20px;background:var(--accent);color:var(--accent-ink);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:default;filter:none}
+.hint{padding:0 18px 12px;font-size:13px;color:var(--muted);min-height:1.2em}
+.hint.err{color:var(--taken)}
+
+.results{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 104px 116px;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.dom{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.dom span{color:var(--accent)}
+.row.taken .dom{color:var(--muted);font-weight:500}
+.row.taken .dom span{color:var(--muted)}
+.chan{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+.chan.direct{border-color:transparent;background:var(--accent-soft);color:var(--accent)}
+.price{font-variant-numeric:tabular-nums;text-align:right;font-size:15px;white-space:nowrap}
+.price small{color:var(--muted);font-size:12px}
+.add{display:block;font:600 14px var(--body);padding:8px 4px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;width:100%;text-align:center;text-decoration:none}
+.add:hover{background:var(--accent-soft)}
+.add[aria-pressed="true"]{background:var(--ok-soft);border-color:transparent;color:var(--ok-ink)}
+.add:disabled{border-color:transparent;background:var(--taken-soft);color:var(--taken);cursor:default}
+/* Still being checked (P29): a registry answers one name at a time, so a row shows up before its answer does. */
+.row.checking .dom{color:var(--muted)}
+.add[aria-busy="true"]{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.more{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
+.more .fine{margin:0}
+.more .fine.err{color:var(--taken)}
+.btn.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.btn.ghost:hover{background:var(--accent-soft);filter:none}
+@media (max-width:560px){
+  .row{grid-template-columns:minmax(0,1fr) 104px;row-gap:6px}
+  .chan{justify-self:start;grid-column:1;grid-row:2}
+  .price{grid-column:2;grid-row:1}
+  .add{grid-column:2;grid-row:2}
+}
+
+/* sections */
+section.band{padding-block:88px;border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:end;margin-bottom:44px}
+.head h2{font-size:clamp(30px,4vw,46px);line-height:1.02;font-weight:600}
+.head p{color:var(--muted);max-width:56ch}
+@media (max-width:820px){.head{grid-template-columns:1fr;gap:14px}}
+
+.source{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.lane{padding:30px 30px 34px;display:flex;flex-direction:column;gap:16px}
+.lane + .lane{border-left:1px solid var(--line)}
+.lane h3{font-size:24px;font-weight:600}
+.lane p{color:var(--muted)}
+.path{font-family:var(--mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.path i{font-style:normal;padding:5px 9px;border:1px solid var(--line);border-radius:5px;color:var(--ink)}
+.path i.you{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.path s{text-decoration:none;color:var(--muted)}
+.tlds{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.tlds b{font-family:var(--display);font-size:30px;font-weight:600;line-height:1}
+.tlds.small b{font-size:20px;color:var(--muted);font-weight:500}
+@media (max-width:760px){.source{grid-template-columns:1fr}.lane + .lane{border-left:0;border-top:1px solid var(--line)}}
+
+.record{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.record pre{margin:0;font-family:var(--mono);font-size:13.5px;line-height:1.75;color:var(--ink);background:transparent;border-left:2px solid var(--accent);padding:4px 0 4px 20px;overflow-x:auto}
+.record pre .c,.record pre .k{color:var(--muted)}
+.record p{color:var(--muted);max-width:48ch}
+@media (max-width:760px){.record{grid-template-columns:1fr;gap:20px}}
+
+/* tables: pricing and cart */
+/* What scrolls sideways is positioned: the hidden text for screen readers in it would make the whole page wider otherwise. */
+.table-wrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:560px}
+th,td{padding:14px 20px;text-align:right;border-top:1px solid var(--line)}
+thead th{border-top:0;font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+/* On a phone the rows of a list stack (domains, orders, a cart, a bulk run): the name on a line of its own, then the rest, so
+   that no price and no result hides behind the edge. The roles in the markup keep them tables for screen readers (P66). */
+@media (max-width:640px){
+  .rows,.rows tbody,.rows tfoot{display:block;min-width:0}
+  .rows thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rows tr{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 16px;border-top:1px solid var(--line)}
+  .rows tbody tr:first-child{border-top:0}
+  .rows th,.rows td{display:block;padding:0;border:0;text-align:left}
+  .rows td:first-child{flex:1 0 100%;overflow-wrap:anywhere}
+  .rows td:last-child{margin-left:auto;text-align:right}
+  .rows td:nth-child(2):last-child{margin-left:0;text-align:left}
+  .rows td:empty{display:none}
+  .rows td[data-label]::before{content:attr(data-label) " ";color:var(--muted)}
+  /* A box to tick stands beside the name. The one that ticks them all stays in sight, with words in place of its column. */
+  .rows td.tick{flex:0 0 28px;width:auto}
+  .rows td.tick + td{flex:1 0 calc(100% - 44px);overflow-wrap:anywhere}
+  .rows thead:has(.tick input:not([hidden])){display:block;position:static;width:auto;height:auto;clip-path:none}
+  .rows thead:has(.tick input:not([hidden])) tr{border-top:0}
+  .rows thead:has(.tick input:not([hidden])) th:not(.tick){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rows thead .tick{display:flex;align-items:center;gap:16px;width:auto}
+  .rows thead .tick::after{content:attr(data-label)}
+}
+.pricing td:first-child{font-family:var(--display);font-weight:600;font-size:19px}
+.pricing tbody tr.is-direct td:first-child{color:var(--accent)}
+td .chan{margin-left:10px;vertical-align:3px}
+.muted{color:var(--muted)}
+.fine{margin-top:14px;font-size:13px;color:var(--muted)}
+.cart-table td:first-child{font-weight:600;overflow-wrap:anywhere}
+.cart-table tfoot th,.cart-table tfoot td{font-weight:600}
+.notice{font-size:13px;color:var(--taken)}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline}
+.checkout{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;color:var(--muted)}
+.btn[hidden]{display:none}
+/* For somebody who came through a customer's link (P71). */
+/* The line that says that this is a demo, and the pages only a demo has (P76). */
+.demo-mark{background:var(--taken-soft);border-bottom:3px solid var(--taken)}
+.demo-mark p{margin:0;padding:10px 0;max-width:none;color:var(--ink)}
+.demo-mark a{color:var(--ink);font-weight:600;margin-left:10px;white-space:nowrap}
+.demo-pay{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.demo-email{display:block;width:100%;height:75vh;min-height:420px;margin:24px 0;border:1px solid var(--line);border-radius:10px;background:#fff}
+/* What customers have to know now (P56). */
+.site-notices{background:var(--surface);border-bottom:3px solid var(--accent)}
+.site-notices ul{margin:0;padding:12px 0;list-style:none;max-width:90ch}
+.site-notices li + li{margin-top:6px}
+.site-notices a{color:var(--ink);font-weight:600}
+.invited{background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.invited p{margin:0;padding:12px 0;max-width:90ch}
+.invited a{white-space:nowrap}
+/* Promo codes (P71): the ones given, and a field for another. */
+.promo{margin-top:20px}
+.promo .filters{margin:0}
+.promo .filters .field{flex-basis:180px;max-width:260px}
+.promo summary{cursor:pointer;color:var(--accent)}
+.promo[open] summary{margin-bottom:12px}
+details.promo p{margin:12px 0 0}
+.promo-codes{list-style:none;margin:0 0 14px;padding:0}
+.promo-codes li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* included */
+.incl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px;margin:0}
+.incl div{border-top:1px solid var(--ink);padding-top:14px}
+.incl dt{font-family:var(--display);font-weight:600;font-size:19px;margin-bottom:6px}
+.incl dd{margin:0;color:var(--muted);font-size:15px}
+@media (max-width:820px){.incl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.incl{grid-template-columns:1fr}}
+
+/* transfer */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.steps li{padding:0 28px 0 0;display:flex;flex-direction:column;gap:8px}
+.steps li + li{padding-left:28px;border-left:1px solid var(--line)}
+.steps .label{color:var(--accent)}
+.steps h3{font-size:21px;font-weight:600}
+.steps p{color:var(--muted);font-size:15px}
+@media (max-width:760px){.steps{grid-template-columns:1fr;gap:28px}.steps li,.steps li + li{padding:0;border-left:0}}
+
+/* simple pages */
+.page{padding-block:64px 88px;border-bottom:1px solid var(--line)}
+.page h1{font-size:clamp(34px,5vw,56px);line-height:1;font-weight:600;margin-bottom:28px;overflow-wrap:break-word}
+/* Room for the longest Finnish words. */
+@media (max-width:360px){.page h1{font-size:30px}}
+
+footer{padding-block:40px 56px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:baseline}
+footer .mark{font-size:18px;color:var(--ink)}
+footer nav{display:flex;gap:20px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+/* The renewal price beside the first-year price (P72). */
+.price .renewal{display:block;font-weight:400;color:var(--muted)}
+
+/* Sign-in pages and the client area (P40) */
+.field textarea{font:15px/1.6 var(--mono);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0;resize:vertical}
+.field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.field textarea[aria-invalid],.field select[aria-invalid]{border-color:var(--taken)}
+.btn.small{padding:8px 14px;font-size:14px}
+.btn.danger{background:transparent;color:var(--taken);box-shadow:inset 0 0 0 1px var(--taken)}
+.btn.danger:hover{background:var(--taken-soft);filter:none}
+.stack{display:flex;flex-direction:column;gap:16px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.actions form{display:inline}
+/* A field only robots fill in (the abuse form, P48): off-screen, out of the tab order and hidden from screen readers. */
+.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+/* The prices page and the domain rules (P53). */
+form[role=search] + .table-wrap{margin-top:20px}
+.rules h2{margin-top:36px;font-size:22px;font-weight:600}
+.rules p,.rules ul,.rules ol{margin-top:12px;max-width:68ch}
+.rules ul,.rules ol{padding-left:20px}
+/* The legal texts and the contact page (P50). */
+.rules h3{margin-top:24px;font-size:18px;font-weight:600}
+.rules li + li,.rules li > ul{margin-top:8px}
+.rules a{color:var(--accent)}
+.rules .btn:not(.ghost,.danger){color:var(--accent-ink)}
+.rules .whois{margin-top:14px;max-width:68ch}
+.rules blockquote{margin:16px 0 0;padding:4px 20px 18px;border-left:3px solid var(--accent);background:var(--surface);max-width:72ch}
+.rules .table-wrap{margin-top:16px}
+.legal th,.legal td{text-align:left;vertical-align:top}
+.contents{margin-top:24px;padding:16px 20px;border:1px solid var(--line);border-radius:10px;background:var(--surface);max-width:72ch}
+.rules .contents ul{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}
+.contents li{break-inside:avoid}
+.rules .contents li + li{margin-top:6px}
+@media (max-width:640px){.rules .contents ul{columns:1}}
+/* Data retention (P57): the privacy policy's table and what stops an account from closing. */
+.retention .table-wrap{margin-top:16px}
+.retention table{min-width:640px}
+.retention th,.retention td{text-align:left;vertical-align:top}
+.retention tbody th{font-weight:600}
+.blockers{margin-top:10px;padding-left:20px}
+.blockers li + li{margin-top:6px}
+/* Support (P58): a request's conversation, our answers on the right, and the forms around it. */
+.field textarea.prose{font:16px/1.6 var(--body)}
+.conversation{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.message{width:100%;max-width:76ch;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.message.ours{margin-left:auto;border-color:var(--accent);background:var(--accent-soft)}
+.message-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-bottom:8px;font-size:14px;color:var(--muted)}
+.message-head b{color:var(--ink);font-weight:600}
+.message.ours .message-head{color:var(--ink)}
+.message-body{overflow-wrap:anywhere}
+.support-about{margin:16px 0}
+.support-close{margin-top:16px}
+.support-subject{margin-bottom:8px;font-size:18px;overflow-wrap:anywhere}
+.flash,.warning,.info{margin-bottom:20px;padding:12px 16px;border-radius:8px}
+.flash{background:var(--ok-soft);color:var(--ok-ink)}
+.warning{background:var(--taken-soft);color:var(--taken)}
+.info{background:var(--accent-soft);color:var(--accent)}
+
+.auth{padding-block:56px 88px;border-bottom:1px solid var(--line)}
+.auth-card{max-width:440px;margin-inline:auto;padding:28px clamp(18px,4vw,32px);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.auth-card h1{font-size:32px;font-weight:600;line-height:1.05;margin-bottom:10px}
+.auth-card .intro{color:var(--muted);margin-bottom:22px}
+.auth-card .btn{width:100%}
+.auth-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;margin-top:22px;font-size:14px}
+
+.account{padding-block:28px 88px;border-bottom:1px solid var(--line)}
+.account-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.account-head form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.account-head select{font:14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.account-nav{position:relative;display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:28px}
+.account-nav a{display:flex;align-items:center;gap:8px;padding:10px 14px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.account-nav a:hover{color:var(--ink)}
+.account-nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.subnav{display:flex;flex-wrap:wrap;gap:6px 20px;margin:-10px 0 26px;font-size:14px}
+.subnav a{color:var(--muted);text-decoration:none}
+.subnav a:hover{color:var(--ink)}
+.subnav a[aria-current="page"]{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.account h1{font-size:clamp(28px,4vw,42px);font-weight:600;line-height:1.05;margin-bottom:8px;overflow-wrap:anywhere}
+.account .intro{color:var(--muted);max-width:64ch;margin-bottom:8px}
+.account .panel > p + p,.account .panel > p + form,.account .panel > form + p{margin-top:12px}
+.account .panel h3{font-size:17px;font-weight:600;margin:18px 0 8px}
+
+.badge{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;line-height:1.5;white-space:nowrap;vertical-align:1px}
+.badge.ok{background:var(--ok-soft);color:var(--ok-ink)}
+.badge.busy{background:var(--accent-soft);color:var(--accent)}
+.badge.bad{background:var(--taken-soft);color:var(--taken)}
+.badge.muted{box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:24px}
+.card{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none}
+.card:hover{border-color:var(--accent)}
+.card .label{display:block;margin-bottom:6px}
+.card b{display:block;font-family:var(--display);font-size:28px;font-weight:600;line-height:1.1}
+.card small{color:var(--muted);font-size:13px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 14px}
+.tabs a{font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:18px}
+.filters .field{flex:1 1 240px;max-width:420px}
+.dom-name{font-family:var(--mono);font-weight:500;overflow-wrap:anywhere}
+.whois{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 28px;margin:0;font-family:var(--mono);font-size:14px;line-height:1.7;border-left:2px solid var(--accent);padding:4px 0 4px 20px}
+.whois dt{color:var(--muted)}
+.whois dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:560px){.whois{grid-template-columns:minmax(0,1fr);gap:0}.whois dd{margin-bottom:8px}}
+.secret{margin:14px 0;font-family:var(--mono);font-size:20px;letter-spacing:.04em;padding:14px 18px;border:1px dashed var(--accent);border-radius:8px;background:var(--ground);overflow-wrap:anywhere;user-select:all}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+@media (max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;font-size:14px;color:var(--muted)}
+.pager a{color:var(--accent)}
+.table-wrap + .fine,.table-wrap + .pager{margin-top:12px}
+/* Northname DNS (P41): the records table, the record form and the examples under it. */
+.records th,.records td{text-align:left;vertical-align:top;padding:10px 14px}
+.records td.name,.records td.value{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.records td.value{word-break:break-all;min-width:16ch}
+.records td.actions{text-align:right;white-space:nowrap;font-size:14px}
+.records td.actions a,.records td.actions form{display:inline-block;margin-left:12px}
+.record-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:14px 18px}
+.record-form .field.value{grid-column:1 / -1}
+@media (max-width:640px){.record-form{grid-template-columns:minmax(0,1fr)}}
+.examples{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0;font-size:14px}
+.examples dt{font-family:var(--mono);color:var(--muted)}
+.examples dd{margin:0;overflow-wrap:anywhere}
+.examples code{font-family:var(--mono);font-size:13px}
+/* DNS templates (P63): the services to pick from, the form, and what a template changes. */
+.templates{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.templates a{display:block;height:100%;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--ground);color:var(--ink);text-decoration:none}
+.templates a:hover{border-color:var(--accent)}
+.templates b{display:block;font-weight:600;margin-bottom:4px}
+.templates small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.template-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 18px}
+@media (max-width:640px){.template-form{grid-template-columns:minmax(0,1fr)}}
+.records .change,.records .fine-name{display:block}
+.records .fine-name{font-size:12px;color:var(--muted);margin-top:2px}
+/* Domain health (P64) and the DNS change history. */
+.findings{list-style:none;margin:14px 0 0;padding:0}
+.findings li{padding:10px 0;border-top:1px solid var(--line)}
+.findings li:first-child{border-top:0}
+.findings .fine{margin-top:4px}
+.findings .actions{margin-top:6px;font-size:14px}
+.findings .actions a:not(.btn){color:var(--accent)}
+/* On a phone it scrolls sideways rather than break addresses letter by letter. */
+.records.wide{min-width:680px}
+.panel p + .table-wrap{margin-top:12px}
+.history{list-style:none;margin:0;padding:0}
+.history > li{padding:14px 0;border-top:1px solid var(--line)}
+.history > li:first-child{border-top:0}
+.history .actions{margin-top:8px}
+.diff{list-style:none;margin:8px 0 0;padding:0;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.diff li{padding:2px 8px;border-radius:4px}
+.diff .removed{background:var(--taken-soft);color:var(--taken)}
+.diff .added{background:var(--ok-soft);color:var(--ok-ink)}
+
+/* Many domains at once (P66): the boxes in the list, what is to be done with them, and the chosen names. */
+th.tick,td.tick{width:44px;padding-right:0}
+.tick input{width:20px;height:20px;accent-color:var(--accent);vertical-align:middle}
+table .tick + th,table .tick + td{text-align:left}
+.panel p + .whois{margin-top:14px}
+.whois + .actions,.stack + .actions{margin-top:16px}
+.fine + .stack{margin-top:16px}
+.bulk{margin-top:16px;padding:16px 18px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.bulk .filters{margin:12px 0}
+.names{list-style:none;margin:10px 0 0;padding:0;columns:3 22ch;column-gap:24px;font-size:14px}
+.names li{padding:3px 0;break-inside:avoid}
+.panel .names + .actions,.panel .names + p{margin-top:16px}
+.points{margin:12px 0 0;padding-left:20px;max-width:68ch}
+.points li + li{margin-top:8px}
+.points + form,.points + p{margin-top:16px}
+.stack h3{margin-top:0}
+
+/* Something few people look for (P67): the way to make a holder public, and the long list of endings without privacy. */
+.more-choices{margin-top:16px}
+.more-choices summary{width:fit-content;color:var(--accent);cursor:pointer}
+.more-choices > p{margin-top:12px;max-width:68ch}
+.more-choices .stack{margin-top:14px}
+.field.privacy{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* The customer API (P74): its documentation, and the pages for tokens and webhooks. */
+.developers pre,.snippet{margin:10px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:var(--mono);font-size:13px;line-height:1.6;overflow-x:auto;tab-size:4}
+.account .snippet{background:var(--ground)}
+.developers code,.token code,.choice code,.deliveries code{font-family:var(--mono);font-size:.88em}
+.developers pre code{font-size:inherit}
+.snippet + p,.state + .actions{margin-top:14px}
+.developers .tabs{margin-top:28px}
+.rules .tabs a{color:var(--muted)}
+.rules .tabs a[aria-current="page"]{color:var(--accent)}
+.developers .call{margin-top:44px;padding-top:8px;border-top:1px solid var(--line)}
+.developers .call h2{margin-top:20px}
+.developers .address{font-family:var(--mono);font-size:15px;overflow-wrap:anywhere}
+.developers .address b{color:var(--accent);font-weight:600}
+.developers .label{margin-top:18px}
+.developers .label + pre{margin-top:6px}
+.fields th,.fields td,.deliveries th,.deliveries td{text-align:left;vertical-align:top}
+.fields tbody th{font-weight:400;overflow-wrap:anywhere}
+@media (min-width:641px){
+  .fields th,.fields td,.deliveries th,.deliveries td{padding:10px 14px}
+  .fields tbody th{width:34%}
+}
+
+/* Guides, the pages of the endings and the free tools (P70). */
+.crumbs{margin-bottom:22px;font-size:14px;color:var(--muted)}
+.rules .crumbs ol{display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0;list-style:none}
+.rules .crumbs li + li{margin-top:0}
+.crumbs li + li::before{content:"/";margin-right:8px}
+.rules ul.templates{margin-top:16px;padding:0;max-width:none}
+.rules .templates li + li{margin-top:0}
+.rules .templates a{background:var(--surface);color:var(--ink)}
+.price-line{font-size:18px;font-weight:600}
+.rules .search{margin-top:24px}
+.rules code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+.table-wrap:has(> .cost){max-width:720px}
+table.cost{min-width:0}
+.cost td{text-align:right;font-weight:600;white-space:nowrap}
+.legal .cost td{text-align:right}
+.cost tr:first-child th,.cost tr:first-child td{border-top:0}
+.cost th{font-weight:400}
+.facts{margin:16px 0 0;max-width:76ch;border-top:1px solid var(--line)}
+.facts > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:4px 28px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts > div[hidden]{display:none}
+.facts dt{font-weight:600}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.facts .dom-name,.findings .dom-name{font-size:.92em}
+@media (max-width:560px){.facts > div{grid-template-columns:minmax(0,1fr)}}
+.rules ul.endings{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}
+.rules .endings li + li{margin-top:0}
+.rules ul.names{padding:0;max-width:none}
+.rules .names li + li{margin-top:0}
+.rules ul.findings{padding:0;max-width:76ch}
+.rules .findings li + li{margin-top:0}
+.tool .tabs{margin:28px 0 18px}
+.tool .filters{max-width:76ch}
+.tool h3 + .points{margin-top:8px}
+.btn[aria-busy="true"]{opacity:.55;cursor:progress}
+.pricing td a,.prices th a{color:inherit;text-decoration:none}
+.pricing td a:hover,.prices th a:hover{color:var(--accent);text-decoration:underline}
+@media (max-width:640px){
+  .fields tbody th,.deliveries td:nth-child(3){flex:1 0 100%;margin-left:0;text-align:left}
+}
+.fields small{display:block;color:var(--muted);font-size:13px}
+.fields .values{display:block;margin-top:4px;color:var(--muted);font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.token code{display:inline-block;margin:6px 8px 0 0}
+
+/* The two-factor QR code keeps a white background in dark mode, so every authenticator app can read it. */
+.qr{display:inline-block;margin:14px 0;padding:12px;background:#fff;border-radius:8px}
+.codes{list-style:none;margin:10px 0 0;padding:0;font-family:var(--mono);columns:2 12ch}

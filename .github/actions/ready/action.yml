@@ -1,0 +1,49 @@
+name: Make ready
+description: What a shop's server has, from Debian's own packages, and then the project's packages and its build.
+
+inputs:
+  folder:
+    description: web or epp-worker
+    required: true
+  also:
+    description: More of Debian's packages
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Debian's packages
+      shell: bash
+      run: |
+        # The list of infra/scripts/04-app-stack.sh, as far as the checks need it.
+        export DEBIAN_FRONTEND=noninteractive
+        apt-get update -q > /tmp/apt.log
+        apt-get install -q -y --no-install-recommends ca-certificates composer curl git openssl procps unzip \
+          php8.4-bcmath php8.4-cli php8.4-curl php8.4-gd php8.4-gmp php8.4-intl php8.4-mbstring php8.4-mysql php8.4-opcache \
+          php8.4-readline php8.4-redis php8.4-sqlite3 php8.4-xml php8.4-zip ${{ inputs.also }} >> /tmp/apt.log 2>&1 || { tail -n 40 /tmp/apt.log; exit 1; }
+        php --version | head -n 1
+
+    - name: Packages fetched before
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: /tmp/packages
+        key: packages-${{ inputs.folder }}-${{ hashFiles(format('{0}/composer.lock', inputs.folder), format('{0}/package-lock.json', inputs.folder)) }}
+        restore-keys: packages-${{ inputs.folder }}-
+
+    - name: The project's packages
+      shell: bash
+      working-directory: ${{ inputs.folder }}
+      env:
+        COMPOSER_ALLOW_SUPERUSER: '1'
+        COMPOSER_CACHE_DIR: /tmp/packages/composer
+        COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
+        npm_config_cache: /tmp/packages/npm
+      run: |
+        # A key for this run alone. An empty .env, because Laravel looks for one, and the folders that are never in the project.
+        echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+        if [ -f artisan ]; then
+          : > .env
+          mkdir -p storage/app/public storage/logs storage/framework/{cache/data,sessions,testing,views} bootstrap/cache
+        fi
+        composer install --no-interaction --prefer-dist --no-progress
+        if [ -f package.json ]; then npm ci --no-audit --no-fund && npm run build; fi

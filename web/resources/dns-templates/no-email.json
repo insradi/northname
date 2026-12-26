@@ -1,0 +1,17 @@
+{
+    "serviceId": "no-email",
+    "serviceName": "No email (what a new zone starts with)",
+    "version": 1,
+    "description": "Puts back the records a new zone starts with: the domain sends and receives no email, so nobody can send mail in its name. Replaces MX, SPF and DMARC.",
+    "records": [
+        { "type": "MX", "host": "@", "pointsTo": ".", "priority": 0, "ttl": 3600 },
+        { "type": "TXT", "host": "@", "data": "v=spf1 -all", "ttl": 3600, "txtConflictMatchingMode": "Prefix", "txtConflictMatchingPrefix": "v=spf1" },
+        { "type": "TXT", "host": "_dmarc", "data": "v=DMARC1; p=reject;", "ttl": 3600, "txtConflictMatchingMode": "Prefix", "txtConflictMatchingPrefix": "v=DMARC1" }
+    ],
+    "northname": {
+        "category": "defaults",
+        "docs": "https://www.rfc-editor.org/rfc/rfc7505",
+        "checked": "2026-09-28",
+        "variables": {}
+    }
+}

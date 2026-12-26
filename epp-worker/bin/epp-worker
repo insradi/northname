@@ -1,0 +1,8 @@
+#!/usr/bin/env php
+<?php
+
+// Northname EPP worker (P25). Runs on node as the `epp` user, one systemd instance per environment.
+
+require __DIR__.'/../vendor/autoload.php';
+
+exit(Northname\EppWorker\Cli::main(array_values($argv)));

@@ -1,0 +1,26 @@
+{
+    "serviceId": "proton-mail",
+    "serviceName": "Proton Mail",
+    "version": 1,
+    "description": "Email for the domain with Proton Mail: the verification record, MX, SPF and the three DKIM records.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "protonmail-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" },
+        { "type": "MX", "host": "@", "pointsTo": "mail.protonmail.ch", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "mailsec.protonmail.ch", "priority": 20, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:_spf.protonmail.ch" },
+        { "type": "CNAME", "host": "protonmail._domainkey", "pointsTo": "%dkim1%", "ttl": 3600 },
+        { "type": "CNAME", "host": "protonmail2._domainkey", "pointsTo": "%dkim2%", "ttl": 3600 },
+        { "type": "CNAME", "host": "protonmail3._domainkey", "pointsTo": "%dkim3%", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://proton.me/support/custom-domain",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "optional": true, "strip": "protonmail-verification=", "example": "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567" },
+            "dkim1": { "kind": "dkim_target", "optional": true, "example": "protonmail.domainkey.dexample.domains.proton.ch" },
+            "dkim2": { "kind": "dkim_target", "optional": true, "example": "protonmail2.domainkey.dexample.domains.proton.ch" },
+            "dkim3": { "kind": "dkim_target", "optional": true, "example": "protonmail3.domainkey.dexample.domains.proton.ch" }
+        }
+    }
+}

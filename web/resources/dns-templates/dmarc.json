@@ -1,0 +1,18 @@
+{
+    "serviceId": "dmarc",
+    "serviceName": "DMARC",
+    "version": 1,
+    "description": "Sets the domain's DMARC policy and where the reports go. Replaces a DMARC record already there.",
+    "records": [
+        { "type": "TXT", "host": "_dmarc", "data": "v=DMARC1; p=%policy%; rua=mailto:%report%", "ttl": 3600, "txtConflictMatchingMode": "Prefix", "txtConflictMatchingPrefix": "v=DMARC1" }
+    ],
+    "northname": {
+        "category": "security",
+        "docs": "https://www.rfc-editor.org/rfc/rfc7489",
+        "checked": "2026-09-28",
+        "variables": {
+            "policy": { "kind": "dmarc_policy", "options": ["none", "quarantine", "reject"], "default": "quarantine" },
+            "report": { "kind": "report_email", "strip": "mailto:", "example": "dmarc@example.com" }
+        }
+    }
+}

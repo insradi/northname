@@ -1,0 +1,17 @@
+{
+    "serviceId": "bluesky",
+    "serviceName": "Bluesky handle",
+    "version": 1,
+    "description": "Uses the domain as your Bluesky handle.",
+    "records": [
+        { "type": "TXT", "host": "_atproto", "data": "did=%did%", "ttl": 3600, "txtConflictMatchingMode": "All" }
+    ],
+    "northname": {
+        "category": "verification",
+        "docs": "https://bsky.social/about/blog/4-28-2023-domain-handle-tutorial",
+        "checked": "2026-09-28",
+        "variables": {
+            "did": { "kind": "did", "strip": "did=", "example": "did:plc:z72i7hdynmk6r22z27h6tvur" }
+        }
+    }
+}

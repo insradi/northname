@@ -1,0 +1,24 @@
+{
+    "serviceId": "neo",
+    "serviceName": "Neo",
+    "version": 1,
+    "description": "Email for the domain with Neo. Neo shows the mail servers and SPF include for each account, so copy them from Neo.",
+    "records": [
+        { "type": "MX", "host": "@", "pointsTo": "%mx1%", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "%mx2%", "priority": 20, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:%spf%" },
+        { "type": "TXT", "host": "%dkimSelector%._domainkey", "data": "%dkim%", "ttl": 3600, "txtConflictMatchingMode": "All" }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://support.neo.space/hc/en-us/articles/14009678176921-Setup-Neo-for-your-domain",
+        "checked": "2026-09-28",
+        "variables": {
+            "mx1": { "kind": "mx", "example": "mx0001.neo.space" },
+            "mx2": { "kind": "mx", "optional": true, "example": "mx0002.neo.space" },
+            "spf": { "kind": "spf_include", "strip": "include:", "example": "spf0001.neo.space" },
+            "dkimSelector": { "kind": "dkim_selector", "optional": true, "example": "neo1" },
+            "dkim": { "kind": "dkim", "optional": true, "example": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAexample" }
+        }
+    }
+}

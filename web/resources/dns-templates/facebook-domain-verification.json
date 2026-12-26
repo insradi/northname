@@ -1,0 +1,17 @@
+{
+    "serviceId": "facebook-domain-verification",
+    "serviceName": "Meta (Facebook) domain verification",
+    "version": 1,
+    "description": "Meta's domain verification record, for Facebook and Instagram business tools.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "facebook-domain-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" }
+    ],
+    "northname": {
+        "category": "verification",
+        "docs": "https://www.facebook.com/business/help/321167023127050",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "strip": "facebook-domain-verification=", "example": "abcdefghij1234567890klmnopqrst" }
+        }
+    }
+}

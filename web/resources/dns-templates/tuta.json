@@ -1,0 +1,21 @@
+{
+    "serviceId": "tuta",
+    "serviceName": "Tuta",
+    "version": 1,
+    "description": "Email for the domain with Tuta (Tutanota): the verification record, MX, SPF and the two DKIM records.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "t-verify=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" },
+        { "type": "MX", "host": "@", "pointsTo": "mail.tutanota.de", "priority": 10, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:spf.tutanota.de" },
+        { "type": "CNAME", "host": "s1._domainkey", "pointsTo": "s1.domainkey.tutanota.de", "ttl": 3600 },
+        { "type": "CNAME", "host": "s2._domainkey", "pointsTo": "s2.domainkey.tutanota.de", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://tuta.com/support#custom-domain",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "optional": true, "strip": "t-verify=", "example": "0123456789abcdef0123456789abcdef" }
+        }
+    }
+}

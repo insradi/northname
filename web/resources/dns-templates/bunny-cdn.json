@@ -1,0 +1,18 @@
+{
+    "serviceId": "bunny-cdn",
+    "serviceName": "Bunny CDN",
+    "version": 1,
+    "description": "A Bunny CDN pull zone on a name under the domain, such as cdn.",
+    "hostRequired": true,
+    "records": [
+        { "type": "CNAME", "host": "@", "pointsTo": "%site%.b-cdn.net", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://support.bunny.net/hc/en-us/articles/207790269-How-to-set-up-a-custom-CDN-hostname",
+        "checked": "2026-09-28",
+        "variables": {
+            "site": { "kind": "site", "example": "your-pull-zone" }
+        }
+    }
+}

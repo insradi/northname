@@ -1,0 +1,21 @@
+{
+    "serviceId": "fly-io",
+    "serviceName": "Fly.io",
+    "version": 1,
+    "description": "A Fly.io app on the domain: its IPv4 and IPv6 addresses (from fly ips list), and www.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "%ip%", "ttl": 3600 },
+        { "type": "AAAA", "host": "@", "pointsTo": "%ipv6%", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "%site%.fly.dev", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://fly.io/docs/networking/custom-domain/",
+        "checked": "2026-09-28",
+        "variables": {
+            "ip": { "kind": "ip", "example": "66.241.124.10" },
+            "ipv6": { "kind": "ipv6", "example": "2a09:8280:1::10" },
+            "site": { "kind": "site", "optional": true, "example": "your-app" }
+        }
+    }
+}

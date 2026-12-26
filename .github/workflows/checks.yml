@@ -1,0 +1,147 @@
+# What a shop's own server checks with every push (infra/scripts/10-ci-pipeline.sh), here for everybody's changes. It runs on Debian 13,
+# with the versions a server has.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Once a week by itself: holes are found in packages nobody has touched.
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_ENV: testing
+  # A made-up shop, for the parts that ask whose this is.
+  NORTHNAME_HOSTS_FILE: tests/Fixtures/hosts.conf
+
+jobs:
+  servers:
+    name: Server scripts, on ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [ubuntu, macos]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Only what the system itself brings: on a Mac that is bash 3.2 and BSD's tools, and there the scripts have to work too.
+      - run: PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash infra/test.sh
+
+  code:
+    name: Code and packages
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/ready
+        with:
+          folder: web
+          also: nodejs npm
+      - name: Code style
+        working-directory: web
+        run: vendor/bin/pint --test -v
+      - name: Static analysis
+        working-directory: web
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
+      - name: Holes published in the packages
+        working-directory: web
+        env:
+          COMPOSER_ALLOW_SUPERUSER: '1'
+        run: |
+          composer audit --locked --no-interaction --abandoned=report --ignore-severity=low --ignore-severity=medium
+          node scripts/quality/audit.mjs
+
+  tests:
+    name: Tests, part ${{ matrix.part }} of 4
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: only-for-these-checks
+          MARIADB_DATABASE: northname_test
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 20
+    env: &database
+      DB_CONNECTION: mariadb
+      DB_HOST: mariadb
+      DB_DATABASE: northname_test
+      DB_USERNAME: root
+      DB_PASSWORD: only-for-these-checks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/ready
+        with:
+          folder: web
+          also: nodejs npm
+      - name: Tests
+        working-directory: web
+        env:
+          # Whoever sends a change may leave Finnish and Swedish to others. What goes into main has them.
+          TRANSLATIONS_MAY_COME_LATER: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+        run: vendor/bin/pest --colors=never --display-warnings --fail-on-warning --do-not-cache-result --shard=${{ matrix.part }}/4
+      - name: What is still to be translated
+        if: matrix.part == 1 && always()
+        working-directory: web
+        run: |
+          php artisan translations:missing > /tmp/missing.txt || true
+          { echo '### Translations'; echo '```'; cat /tmp/missing.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  pages:
+    name: Every page in a browser
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: only-for-these-checks
+          MARIADB_DATABASE: northname_test
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 20
+    env: *database
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/ready
+        with:
+          folder: web
+          also: nodejs npm chromium
+      - name: Accessibility and weight
+        working-directory: web
+        run: bash scripts/quality/pages.sh
+
+  worker:
+    name: The .fi worker
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/ready
+        with:
+          folder: epp-worker
+      - name: Style, analysis, tests, packages
+        working-directory: epp-worker
+        env:
+          COMPOSER_ALLOW_SUPERUSER: '1'
+        run: |
+          vendor/bin/pint --test -v
+          vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+          vendor/bin/pest --colors=never --display-warnings --fail-on-warning --do-not-cache-result
+          composer audit --locked --no-interaction --abandoned=report

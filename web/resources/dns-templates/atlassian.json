@@ -1,0 +1,17 @@
+{
+    "serviceId": "atlassian",
+    "serviceName": "Atlassian",
+    "version": 1,
+    "description": "Atlassian's domain verification record, for managing accounts on the domain.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "atlassian-domain-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" }
+    ],
+    "northname": {
+        "category": "verification",
+        "docs": "https://support.atlassian.com/user-management/docs/verify-a-domain-to-manage-accounts/",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "strip": "atlassian-domain-verification=", "example": "Ab12Cd34Ef56Gh78Ij90Kl12Mn34Op56" }
+        }
+    }
+}

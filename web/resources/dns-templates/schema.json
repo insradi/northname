@@ -1,0 +1,62 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Northname DNS template",
+    "description": "A built-in template (P63): a Domain Connect template (resources/domain-connect/template.schema.json) with a 'northname' block for the client area. The provider is the shop itself, filled in when the file is read (P75). Every text customers read is translated in PHP (App\\Dns\\Templates\\TemplateTexts); the files carry only brands, record data and metadata.",
+    "type": "object",
+    "required": ["serviceId", "serviceName", "version", "description", "records", "northname"],
+    "properties": {
+        "providerId": false,
+        "providerName": false,
+        "serviceId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "serviceName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "version": { "type": "integer", "minimum": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "hostRequired": { "type": "boolean" },
+        "records": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                    "type": { "enum": ["A", "AAAA", "CNAME", "MX", "TXT", "SPFM", "SRV", "NS", "CAA", "TLSA"] },
+                    "txtConflictMatchingMode": { "enum": ["None", "All", "Prefix"] }
+                }
+            }
+        },
+        "northname": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["category", "docs", "checked", "variables"],
+            "properties": {
+                "category": { "enum": ["email", "sites", "hosting", "verification", "security", "defaults"] },
+                "docs": { "type": "string", "pattern": "^https://[^\\s]+$" },
+                "checked": { "type": "string", "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$" },
+                "variables": {
+                    "type": "object",
+                    "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+                    "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["kind"],
+                        "properties": {
+                            "kind": {
+                                "enum": [
+                                    "verification", "verification_name", "verification_target", "verification_value",
+                                    "dkim", "dkim_selector", "dkim_target", "ip", "ipv6", "target", "site", "mx",
+                                    "spf_include", "record_name", "record_value", "spf_rules", "dmarc_policy",
+                                    "report_email", "policy_id", "policy_host", "logo_url", "did", "ca"
+                                ]
+                            },
+                            "example": { "type": "string" },
+                            "default": { "type": "string" },
+                            "strip": { "type": "string", "minLength": 1 },
+                            "optional": { "type": "boolean" },
+                            "options": { "type": "array", "minItems": 2, "items": { "type": "string" } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

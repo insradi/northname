@@ -1,0 +1,24 @@
+{
+    "serviceId": "zoho-mail-eu",
+    "serviceName": "Zoho Mail (EU data centre)",
+    "version": 1,
+    "description": "Email for the domain with Zoho Mail in its EU data centre (zoho.eu): MX, SPF, and the verification and DKIM records when you have them.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "zoho-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" },
+        { "type": "MX", "host": "@", "pointsTo": "mx.zoho.eu", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "mx2.zoho.eu", "priority": 20, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "mx3.zoho.eu", "priority": 50, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:zoho.eu" },
+        { "type": "TXT", "host": "%dkimSelector%._domainkey", "data": "%dkim%", "ttl": 3600, "txtConflictMatchingMode": "All" }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "optional": true, "strip": "zoho-verification=", "example": "zb12345678.zmverify.zoho.eu" },
+            "dkimSelector": { "kind": "dkim_selector", "optional": true, "example": "zmail" },
+            "dkim": { "kind": "dkim", "optional": true, "example": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQexample" }
+        }
+    }
+}

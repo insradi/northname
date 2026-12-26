@@ -1,0 +1,19 @@
+{
+    "serviceId": "wordpress-com",
+    "serviceName": "WordPress.com",
+    "version": 1,
+    "description": "A WordPress.com site on the domain: the two A records and www.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "192.0.78.24", "ttl": 3600 },
+        { "type": "A", "host": "@", "pointsTo": "192.0.78.25", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "%site%.wordpress.com", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://wordpress.com/support/domains/connect-a-domain/",
+        "checked": "2026-09-28",
+        "variables": {
+            "site": { "kind": "site", "example": "yoursite" }
+        }
+    }
+}

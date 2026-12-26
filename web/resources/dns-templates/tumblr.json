@@ -1,0 +1,15 @@
+{
+    "serviceId": "tumblr",
+    "serviceName": "Tumblr",
+    "version": 1,
+    "description": "A Tumblr blog on the domain: its A record.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "66.6.44.4", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://help.tumblr.com/knowledge-base/domain-connections/",
+        "checked": "2026-09-28",
+        "variables": {}
+    }
+}

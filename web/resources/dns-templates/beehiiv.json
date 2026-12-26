@@ -1,0 +1,18 @@
+{
+    "serviceId": "beehiiv",
+    "serviceName": "beehiiv",
+    "version": 1,
+    "description": "A beehiiv publication on a name under the domain, pointed where beehiiv's setup shows.",
+    "hostRequired": true,
+    "records": [
+        { "type": "CNAME", "host": "@", "pointsTo": "%target%", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://www.beehiiv.com/support/article/14492990172823-how-to-use-a-custom-domain-for-your-publication",
+        "checked": "2026-09-28",
+        "variables": {
+            "target": { "kind": "target", "example": "yourpub.beehiiv.com" }
+        }
+    }
+}

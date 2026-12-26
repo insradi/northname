@@ -1,0 +1,18 @@
+{
+    "serviceId": "cloudflare-pages",
+    "serviceName": "Cloudflare Pages",
+    "version": 1,
+    "description": "A Cloudflare Pages project on a name under the domain, such as www or app (Cloudflare serves the domain itself only from its own DNS).",
+    "hostRequired": true,
+    "records": [
+        { "type": "CNAME", "host": "@", "pointsTo": "%site%.pages.dev", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://developers.cloudflare.com/pages/configuration/custom-domains/",
+        "checked": "2026-09-28",
+        "variables": {
+            "site": { "kind": "site", "example": "your-project" }
+        }
+    }
+}

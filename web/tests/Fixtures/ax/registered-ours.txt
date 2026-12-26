@@ -1,0 +1,32 @@
+
+
+domain...............: kauppa.ax
+status...............: Registered
+created..............: 16.09.2026
+expires..............: 16.09.2029
+available............: 17.10.2029
+modified..............: 16.09.2026
+RegistryLock.........: yes
+
+Nameservers
+
+nserver..............: ns1.northname.example
+nserver..............: ns2.northname.example
+
+Holder
+
+name.................: Testi Henkilo
+address..............: Esimerkkikatu 1
+address..............: 00100
+address..............: Helsinki
+country..............: FI
+phone................: +358 401234567
+holder email.........: testi@example.com
+
+Registrar
+
+registrar............: Northname
+www..................: https://northname.example/
+
+Copyright (c) Ålands Landskapsregering
+

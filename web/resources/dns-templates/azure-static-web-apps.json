@@ -1,0 +1,18 @@
+{
+    "serviceId": "azure-static-web-apps",
+    "serviceName": "Azure Static Web Apps",
+    "version": 1,
+    "description": "An Azure Static Web App on a name under the domain, pointed at the app's azurestaticapps.net address.",
+    "hostRequired": true,
+    "records": [
+        { "type": "CNAME", "host": "@", "pointsTo": "%target%", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain-external",
+        "checked": "2026-09-28",
+        "variables": {
+            "target": { "kind": "target", "example": "delightful-sea-0123abc.azurestaticapps.net" }
+        }
+    }
+}

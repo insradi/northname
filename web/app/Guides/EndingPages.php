@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Guides;
+
+use App\Models\Tld;
+use App\Settings\Groups\RegistrySettings;
+use App\Storefront\EndingPrices;
+use App\Support\Localization\LocaleFormat;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * A page for every ending in the catalogue (P70, /{locale}/domains/{ending}). Its prices are worked out as the page is
+ * opened, so they change when the catalogue does. Everything else on it is what the app itself goes by (EndingTexts), and
+ * for some endings a text of their own (Guides::ending()).
+ */
+final class EndingPages
+{
+    public function __construct(
+        private readonly EndingPrices $prices,
+        private readonly Guides $guides,
+        private readonly RegistrySettings $settings,
+    ) {}
+
+    /**
+     * The endings that have a page: those somebody can order a new name under.
+     *
+     * @return Builder<Tld>
+     */
+    public static function query(): Builder
+    {
+        return Tld::query()->where(Tld::OPEN);
+    }
+
+    public static function has(Tld $tld): bool
+    {
+        return $tld->isOpen();
+    }
+
+    public function page(Tld $tld): EndingPage
+    {
+        $texts = new EndingTexts($tld);
+        $prices = $this->prices->of($tld);
+        $periods = $this->prices->periods($tld);
+        $guide = $this->guides->ending($tld->name);
+
+        return new EndingPage(
+            tld: $tld,
+            name: $texts->name,
+            summary: $guide->summary ?? $texts->summary(),
+            prices: $prices,
+            periods: $periods,
+            facts: $texts->facts(array_keys($periods), $this->settings->axTaskDueHours(), $guide?->who),
+            afterExpiry: $texts->afterExpiry($prices['restore'] === null ? null : LocaleFormat::money($prices['restore'])),
+            guide: $guide,
+        );
+    }
+
+    /**
+     * Other endings worth a look: the ones listed first everywhere, without this one.
+     *
+     * @return list<string>
+     */
+    public static function others(Tld $tld): array
+    {
+        $featured = array_values(array_diff(config()->array('northname.storefront.featured_tlds'), [$tld->name]));
+        $sold = self::query()->whereIn('name', $featured)->pluck('name')->all();
+
+        return array_values(array_filter($featured, fn (mixed $name): bool => in_array($name, $sold, true)));
+    }
+}

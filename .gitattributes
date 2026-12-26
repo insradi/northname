@@ -1,0 +1,20 @@
+# Line ends as on Linux, on every computer: these files are packed as they are and run on servers.
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.md diff=markdown
+*.php diff=php
+
+*.ico binary
+*.pdf binary
+*.png binary
+*.ttf binary
+*.webp binary
+*.woff2 binary
+
+# Made by programs: not worth reading in a comparison, and not the languages this is written in.
+composer.lock linguist-generated
+package-lock.json linguist-generated
+web/public/brand/** linguist-generated
+docs/brand/contact-sheet.html linguist-generated

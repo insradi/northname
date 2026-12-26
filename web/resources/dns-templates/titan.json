@@ -1,0 +1,20 @@
+{
+    "serviceId": "titan",
+    "serviceName": "Titan Mail",
+    "version": 1,
+    "description": "Email for the domain with Titan: MX, SPF and, when you have it, DKIM.",
+    "records": [
+        { "type": "MX", "host": "@", "pointsTo": "mx1.titan.email", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "mx2.titan.email", "priority": 20, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:spf.titan.email" },
+        { "type": "TXT", "host": "titan1._domainkey", "data": "%dkim%", "ttl": 3600, "txtConflictMatchingMode": "All" }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://support.titan.email/hc/en-us/articles/360036853934-Setup-Titan-for-your-domain",
+        "checked": "2026-09-28",
+        "variables": {
+            "dkim": { "kind": "dkim", "optional": true, "example": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAexample" }
+        }
+    }
+}

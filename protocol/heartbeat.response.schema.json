@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://northname.example/protocol/node/v1/heartbeat.response.schema.json",
+  "title": "Heartbeat response (server to worker)",
+  "type": "object",
+  "required": ["server_time", "epp", "pending_jobs"],
+  "properties": {
+    "server_time": { "type": "string", "format": "date-time" },
+    "epp": {
+      "description": "Non-secret EPP connection settings from Admin → Settings → Registries, or null while incomplete. The password arrives separately as a sealed config.set_secret job.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["host", "port", "registrar_id", "username", "environment"],
+          "properties": {
+            "host": { "type": "string" },
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "registrar_id": { "type": "string" },
+            "username": { "type": "string" },
+            "environment": { "enum": ["test", "production"] }
+          }
+        }
+      ]
+    },
+    "pending_jobs": { "type": "integer", "minimum": 0 }
+  }
+}

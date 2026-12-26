@@ -1,0 +1,287 @@
+#!/usr/bin/env bash
+# northname: installs a registrar of your own, updates it and looks after its servers. README.md says how to begin.
+#
+# It works from two places, and knows by itself which one it is in:
+#   on the server itself     ssh in, get the project, run ./northname install. One server needs nothing else.
+#   on your own computer     Linux, a Mac, or Windows with WSL: it reaches the servers over plain ssh, with your own key.
+# On Windows without WSL northname.ps1 takes the same words, and lets this program run on the server.
+#
+# The addresses are in infra/hosts.conf, the work itself is done by the numbered scripts in infra/scripts.
+set -uo pipefail
+
+# Where the project is, also when this was called through a link (/usr/local/bin/northname).
+NN_SELF=$0
+while [ -L "$NN_SELF" ]; do
+  nn_link=$(readlink "$NN_SELF")
+  case "$nn_link" in /*) NN_SELF=$nn_link ;; *) NN_SELF=$(dirname "$NN_SELF")/$nn_link ;; esac
+done
+NN_ROOT=$(cd "$(dirname "$NN_SELF")" && pwd) || exit 1
+
+usage() {
+  cat <<'EOF'
+northname: a domain registrar of your own
+
+  northname install             on new servers, or on this one: a demo to look around, or a shop of your own
+  northname update [version]    the newest published version (or that one); goes back by itself if it doesn't work
+  northname check               does everything work?
+  northname status              which version runs where
+  northname owner <email>       a sign-in to the admin for its owner
+
+  northname add <server>        one more server: ns1 and ns2, node, or box
+  northname move <server>       another server in the place of one: server, node, ns1, ns2 or box
+  northname retire              wipe what has been replaced
+  northname storage             off-site backups: set the storage up, or change it
+  northname backup [folder]     everything into one folder on this machine, secrets included
+  northname restore [folder]    the shop of a backup on new servers
+  northname demo off            empty a demo, so that the shop can start for real
+
+For whoever changes the code, or wants one thing done:
+  northname push web|epp-worker|project ["what changed"]   test it, then put it on staging
+  northname promote [release]   staging's release into production
+  northname rollback staging|production                    one release back
+  northname run <script> [server,server...]                one of infra/scripts
+
+  --verbose     show everything the scripts say (it is in infra/logs anyway)
+EOF
+}
+
+command=''; words=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --verbose|-v) NN_VERBOSE=yes ;;
+    --answers) shift; NN_ANSWERS=${1:-} ;;
+    --help|-h|help) usage; exit 0 ;;
+    --*) if [ -z "$command" ]; then usage >&2; exit 2; fi; words+=("$1") ;;
+    *) if [ -z "$command" ]; then command=$1; else words+=("$1"); fi ;;
+  esac
+  shift
+done
+word() { if [ ${#words[@]} -gt "$1" ]; then printf '%s' "${words[$1]}"; fi; }
+
+# shellcheck source=infra/lib.sh
+. "$NN_ROOT/infra/lib.sh"
+# shellcheck source=infra/setup.sh
+. "$NN_ROOT/infra/setup.sh"
+open_answers
+mkdir -p "$NN_STATE_DIR"
+
+# --- updates ------------------------------------------------------------------------------------------------------------
+in_git() { git -C "$NN_ROOT" "$@"; }
+# highest <version...>, by their numbers
+highest() { printf '%s\n' "$@" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1; }
+
+cmd_update() {
+  local wanted=${1#v} now newest changed
+  need_hosts
+  now=$(version)
+  if [ "$wanted" = --here ]; then install_this_folder "$(word 1)"; return; fi
+  command -v git >/dev/null 2>&1 || stop 'This needs git (apt install git).'
+  in_git rev-parse --git-dir >/dev/null 2>&1 || stop "This folder wasn't made with git clone, so it doesn't know where new versions come from. Get one that was (README.md), and copy infra/hosts.conf into it. Or install what is in this folder: ./northname update --here"
+  changed=$(in_git status --porcelain --untracked-files=no)
+  if [ -n "$changed" ]; then
+    bad 'You have changed files of the project:'; printf '%s\n' "$changed" >&2
+    stop 'Keep your changes in a commit on a branch of your own, bring the new version into it (git merge v...), and install that: ./northname update --here'
+  fi
+  in_git fetch --quiet --tags origin || stop 'The place the project comes from could not be reached.'
+  if [ -z "$wanted" ]; then
+    # Versions with something after a dash are previews: only for whoever asks for one.
+    # shellcheck disable=SC2046
+    newest=$(highest $(in_git tag -l 'v[0-9]*' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$'))
+    [ -n "$newest" ] || stop 'No version has been published yet.'
+    wanted=$newest
+  fi
+  in_git rev-parse -q --verify "refs/tags/v$wanted" >/dev/null || stop "There is no version $wanted. There are: $(in_git tag -l 'v[0-9]*' | tr '\n' ' ')"
+  say "Here: $now. Published: $wanted."
+  if [ "$wanted" = "$now" ]; then good 'You have it already. (./northname update --here installs it once more.)'; return 0; fi
+  if [ "$(highest "$now" "$wanted")" != "$wanted" ]; then stop "Version $wanted is older. Its app may not know the database of $now any more: go back with a backup (docs/runbooks/migration.md), or one release with ./northname rollback."; fi
+  title "What is new since $now"
+  in_git show "v$wanted:CHANGELOG.md" 2>/dev/null | awk -v now="$now" '/^## / { on = ($2 != now); if (!on) exit } on { print }' || true
+  if ! ask_yes "Install $wanted now?"; then return 0; fi
+  in_git checkout --quiet "v$wanted" || stop "The files of $wanted could not be put here."
+  # The new version's own tool does the rest: it knows what it needs.
+  set --
+  if [ "$NN_VERBOSE" = yes ]; then set -- "$@" --verbose; fi
+  if [ -n "$NN_ANSWERS" ]; then newest=$(mktemp); cat <&7 > "$newest"; set -- "$@" --answers "$newest"; fi
+  exec "$NN_ROOT/northname" "$@" update --here "$now"
+}
+
+# Which scripts a host has to run again because they have changed since they last ran there. Without a trace of an earlier
+# run (installed by an older tool) that is all of them; each only does what isn't done yet.
+scripts_of() {
+  case "$(role_of "$1")" in
+    server) echo "01-base 02-ssh 03-firewall-apply 04-app-stack 05-powerdns-primary $(if in_use NODE; then echo 07-wireguard; fi) 10-ci-pipeline 13-node-api $(if in_use BOX; then echo 16-service-box-link; fi) 18-geoip-data 21-dns-hosting 22-backups" ;;
+    node) echo '01-base 02-ssh 03-firewall-apply 07-wireguard 08-epp-worker' ;;
+    ns1|ns2) echo '01-base 02-ssh 03-firewall-apply 06-powerdns-secondary' ;;
+    box) echo '01-base 02-ssh 03-firewall-apply 16-service-box-link 15-service-box' ;;
+  esac
+}
+run_changed() {
+  local name=$1 ran script todo=''
+  ran=$(there "$name" 'cd /etc/northname/ran 2>/dev/null && grep -H "" * 2>/dev/null || true') || return 1
+  for script in $(scripts_of "$name"); do
+    if ! printf '%s\n' "$ran" | grep -qx "$script:$(script_hash "$script.sh")"; then todo="$todo $script"; fi
+  done
+  if [ -z "$todo" ]; then say "$name: nothing has changed for it"; return 0; fi
+  say "$name:$todo"
+  for script in $todo; do
+    case "$script" in
+      03-firewall-apply) firewall "$name" || return 1 ;;
+      02-ssh) if is_here "$name" && [ -z "${SSH_CLIENT:-}" ]; then warn '02-ssh needs you to be logged in with your key: ./northname run 02-ssh.sh'; else run "$name" $script.sh || return 1; fi ;;
+      *) run "$name" $script.sh || return 1 ;;
+    esac
+  done
+}
+
+# install_this_folder [version before]: what is in this folder, onto the servers. The previous version comes along when git
+# has just put a new one here, so that the folder can go back with the servers.
+install_this_folder() {
+  local before=$1 name now production='' worker=''
+  now=$(version)
+  title "1. What the servers need for $now"
+  for name in $(present_roles); do run_changed "$name" || { undo_folder "$before"; stop "The shop still runs the version it had."; }; done
+  title "2. Build $now, and start it"
+  if [ -n "$(there server 'ls /srv/northname/production/current/artisan 2>/dev/null' || true)" ]; then production=production; fi
+  if in_use NODE; then worker=worker; fi
+  if ! deploy_version server $production $worker; then
+    undo_folder "$before"
+    stop "$now is not installed. What each environment runs: ./northname status"
+  fi
+  if [ -n "$worker" ]; then title '3. The EPP worker'; install_worker server node || stop "The shop runs $now, but node still has the old worker. Try again: ./northname update --here"; fi
+  title 'Does everything work?'
+  if run_all 25-verify.sh $(present_roles); then good "$(conf SHOP_NAME) runs $now."; else warn "$(conf SHOP_NAME) runs $now, but see above."; return 1; fi
+}
+undo_folder() { if [ -n "$1" ] && in_git rev-parse -q --verify "refs/tags/v$1" >/dev/null 2>&1; then in_git checkout --quiet "v$1" && say "This folder has version $1 again."; fi; }
+
+# --- for whoever changes the code ------------------------------------------------------------------------------------------
+cmd_push() {
+  local what=$1 message=$2 file sent lock artifact
+  case "$what" in web|epp-worker|project) ;; *) stop 'northname push web|epp-worker|project ["what changed"]' ;; esac
+  need_hosts
+  if ! bash "$NN_INFRA/test.sh" > "$NN_STATE_DIR/test.txt" 2>&1; then grep -v '^ok' "$NN_STATE_DIR/test.txt" >&2; stop 'The tool itself has a fault (infra/test.sh). Nothing was pushed.'; fi
+  rm -f "$NN_STATE_DIR/test.txt"
+  if [ "$what" = project ]; then push_project "${message:-push}"; return; fi
+  # The page checks need a browser. Only those who push do, so it isn't there after an installation.
+  if [ "$what" = web ] && ! there server 'command -v chromium >/dev/null'; then run server 17-ci-browser.sh || return 1; fi
+  file=$(mktemp -d)/$what-$(date +%Y%m%d-%H%M%S).tgz
+  pack "$file" "$what" || return 1
+  sent=$(hand_in server "$file") || return 1
+  rm -rf "$(dirname "$file")"
+  pipeline server "/srv/northname/bin/ci-deploy.sh $what $sent \"$(clean_message "$message")\"" || return 1
+  # Lock files are made on server; the project's own follow.
+  for lock in composer.lock package-lock.json; do bring server "/srv/northname/source/$what/$lock" "$NN_ROOT/$what/$lock"; done
+  if [ "$what" = epp-worker ]; then install_worker server node || return 1; fi
+  # The rest of the folder goes along, so the push history (and with it every backup) holds all of the project. It never
+  # fails the push it came with.
+  push_project "${message:-push}" || warn "The rest of the project isn't in the push history yet. Try: ./northname push project"
+  good "PUSH OK"
+}
+
+cmd_promote() {
+  local id=$1
+  need_hosts
+  if [ -z "$id" ]; then cmd_status; say; say "To put staging's release into production: ./northname promote <that release>"; return 0; fi
+  printf '%s' "$id" | grep -qE '^[0-9]{8}-[0-9]{6}-[0-9a-f]{4,40}$' || stop "Not a release: $id"
+  if [ "$(conf DEMO)" = yes ]; then stop 'This is a demo, and a demo never becomes a shop: ./northname demo off empties it first.'; fi
+  pipeline server "/srv/northname/bin/promote.sh $id"
+}
+
+cmd_rollback() {
+  case "$1" in staging|production) ;; *) stop 'northname rollback staging|production' ;; esac
+  need_hosts
+  pipeline server "/srv/northname/bin/rollback.sh $1"
+}
+
+cmd_run() {
+  local script=$1 names
+  [ -n "$script" ] || stop 'northname run <script> [server,server...]'
+  need_hosts
+  names=$(printf '%s' "$2" | tr ',' ' ')
+  NN_VERBOSE=yes
+  # shellcheck disable=SC2046
+  run_all "$script" ${names:-$(present_roles)}
+}
+
+# --- the rest ----------------------------------------------------------------------------------------------------------------
+cmd_status() {
+  need_hosts
+  say "$(conf SHOP_NAME), $(conf SHOP_DOMAIN)$([ "$(conf DEMO)" != yes ] || echo ', a demo'). This folder: version $(version)."
+  there server 'for e in staging production; do r=$(readlink -f /srv/northname/$e/current); if [ -f "$r/artisan" ]; then echo "  $e runs version $(cat "$r/VERSION" 2>/dev/null || echo "?"), release $(basename "$r")"; else echo "  $e has no release yet"; fi; done; if [ -e /etc/northname/standby ]; then echo "  closed: $(cat /etc/northname/standby)"; fi'
+}
+
+cmd_backup() {
+  local folder=$1
+  need_hosts
+  if [ -z "$folder" ]; then folder=$(backups_folder)/$(date +%Y-%m-%d); if [ -e "$folder" ]; then folder=$folder-$(date +%H%M); fi; fi
+  if is_here server; then warn 'This folder will be on the server itself. Take it away from there, or it is no backup.'; fi
+  mkdir -p "$(dirname "$folder")" && take_backup "$folder"
+}
+
+cmd_demo() {
+  need_hosts
+  [ "$1" = off ] || stop 'northname demo off empties a demo. (northname install makes one.)'
+  [ "$(conf DEMO)" = yes ] || stop "This isn't a demo."
+  warn 'Everything in the demo is deleted: its customers, orders, domains, emails and settings. Your sign-in to the admin stays.'
+  if ! ask_yes 'Do it?' n; then return 0; fi
+  there server 'cd /srv/northname/staging/current && runuser -u nn-staging -- /usr/bin/php artisan demo:end --yes' || return 1
+  set_conf DEMO ''
+  title 'The shop'
+  read_shop
+  # They read the new name, domain and country; 05 tells the app.
+  run server 04-app-stack.sh && run server 05-powerdns-primary.sh || return 1
+  if [ "$(conf SHOP_DOMAIN)" != northname.test ]; then confirm_registry "the shop's names" names_todo; run server 11-tls-certificates.sh && run server 04-app-stack.sh || return 1; fi
+  # The country data for the fraud checks went with the rest of the database.
+  there server '/srv/northname/bin/northname-geoip-update >/dev/null 2>&1' || true
+  good "The demo is over. Now fill in Settings in the admin: registries, payments, email, billing. docs/make-it-yours.md says what else is yours to decide."
+}
+
+# So that "northname" works from anywhere on the server.
+link_here() { if is_here server && [ ! -e /usr/local/bin/northname ]; then ln -s "$NN_ROOT/northname" /usr/local/bin/northname; fi; }
+
+menu() {
+  if [ ! -f "$NN_HOSTS" ]; then cmd_install ''; return; fi
+  cmd_status || true
+  title 'What do you want to do?'
+  say '  1  Update to the newest version'
+  say '  2  Check that everything works'
+  say '  3  Add a server: nameservers, node or a service box'
+  say '  4  Move to another server'
+  say '  5  Off-site backups: set the storage up, or change it'
+  say '  6  Take a full backup onto this machine'
+  say '  7  Put the shop back on new servers from a backup'
+  say '  8  Wipe a server that has been replaced'
+  ask_choice 'Choose' '' 1 2 3 4 5 6 7 8
+  case "$ANSWER" in
+    1) cmd_update '' ;; 2) cmd_check ;; 3) cmd_replace add '' ;; 4) cmd_replace move '' ;; 5) set_storage ;; 6) cmd_backup '' ;; 7) cmd_restore '' ;; 8) cmd_retire ;;
+  esac
+}
+cmd_check() { need_hosts; NN_VERBOSE=yes; run_all 25-verify.sh $(present_roles); }
+
+case "$command" in
+  ''|install|restore|add|move) go_on ;;
+  storage|check|status|backup|run|help) ;;
+  *) if [ -f "$ST" ] && [ -n "$(st started)" ]; then stop 'An installation or a move is not finished yet: run ./northname first, it goes on with that.'; fi ;;
+esac
+
+case "$command" in
+  '') menu ;;
+  install) cmd_install "$(case "$(word 0)" in (--demo|demo) echo demo ;; (--shop|shop) echo shop ;; esac)" ;;
+  restore) cmd_restore "$(word 0)" ;;
+  add|move) cmd_replace "$command" "$(word 0)" ;;
+  retire) cmd_retire ;;
+  update) cmd_update "$(word 0)" ;;
+  check) cmd_check ;;
+  status) cmd_status ;;
+  owner) need_hosts; make_owner "$(word 0)" ;;
+  storage) need_hosts; set_storage ;;
+  backup) cmd_backup "$(word 0)" ;;
+  demo) cmd_demo "$(word 0)" ;;
+  push) cmd_push "$(word 0)" "$(word 1)" ;;
+  promote) cmd_promote "$(word 0)" ;;
+  rollback) cmd_rollback "$(word 0)" ;;
+  run) cmd_run "$(word 0)" "$(word 1)" ;;
+  version) version; echo ;;
+  *) usage >&2; exit 2 ;;
+esac
+code=$?
+if [ -f "$NN_HOSTS" ]; then link_here; fi
+exit $code

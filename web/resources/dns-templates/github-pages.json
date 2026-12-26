@@ -1,0 +1,25 @@
+{
+    "serviceId": "github-pages",
+    "serviceName": "GitHub Pages",
+    "version": 1,
+    "description": "A GitHub Pages site on the domain: the four A and four AAAA records, and www.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "185.199.108.153", "ttl": 3600 },
+        { "type": "A", "host": "@", "pointsTo": "185.199.109.153", "ttl": 3600 },
+        { "type": "A", "host": "@", "pointsTo": "185.199.110.153", "ttl": 3600 },
+        { "type": "A", "host": "@", "pointsTo": "185.199.111.153", "ttl": 3600 },
+        { "type": "AAAA", "host": "@", "pointsTo": "2606:50c0:8000::153", "ttl": 3600 },
+        { "type": "AAAA", "host": "@", "pointsTo": "2606:50c0:8001::153", "ttl": 3600 },
+        { "type": "AAAA", "host": "@", "pointsTo": "2606:50c0:8002::153", "ttl": 3600 },
+        { "type": "AAAA", "host": "@", "pointsTo": "2606:50c0:8003::153", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "%site%.github.io", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site",
+        "checked": "2026-09-28",
+        "variables": {
+            "site": { "kind": "site", "example": "your-username" }
+        }
+    }
+}

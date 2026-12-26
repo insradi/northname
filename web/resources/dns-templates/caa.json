@@ -1,0 +1,17 @@
+{
+    "serviceId": "caa",
+    "serviceName": "CAA: another certificate authority",
+    "version": 1,
+    "description": "Allows the certificate authority you name to issue certificates for the domain.",
+    "records": [
+        { "type": "CAA", "host": "@", "data": "0 issue \"%ca%\"", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "security",
+        "docs": "https://www.rfc-editor.org/rfc/rfc8659",
+        "checked": "2026-09-28",
+        "variables": {
+            "ca": { "kind": "ca", "example": "sectigo.com" }
+        }
+    }
+}

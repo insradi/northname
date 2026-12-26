@@ -1,0 +1,21 @@
+{
+    "serviceId": "icloud-mail",
+    "serviceName": "iCloud+ Custom Email Domain",
+    "version": 1,
+    "description": "Email for the domain with iCloud Mail: the verification record, MX, SPF and DKIM.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "apple-domain=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" },
+        { "type": "MX", "host": "@", "pointsTo": "mx01.mail.icloud.com", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "mx02.mail.icloud.com", "priority": 10, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:icloud.com" },
+        { "type": "CNAME", "host": "sig1._domainkey", "pointsTo": "sig1.dkim.%domain%.at.icloudmailadmin.com", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://support.apple.com/en-us/102374",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "strip": "apple-domain=", "example": "Wb0x5example3sQ" }
+        }
+    }
+}

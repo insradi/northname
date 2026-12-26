@@ -1,0 +1,18 @@
+{
+    "serviceId": "gitlab-pages",
+    "serviceName": "GitLab Pages",
+    "version": 1,
+    "description": "A GitLab Pages site on the domain: its A record and GitLab's verification record.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "35.185.44.232", "ttl": 3600 },
+        { "type": "TXT", "host": "_gitlab-pages-verification-code", "data": "gitlab-pages-verification-code=%verification%", "ttl": 3600, "txtConflictMatchingMode": "All" }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://docs.gitlab.com/user/project/pages/custom_domains_ssl_tls_certification/",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "strip": "gitlab-pages-verification-code=", "example": "00112233445566778899aabbccddeeff" }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "serviceId": "bing-webmaster",
+    "serviceName": "Bing Webmaster Tools",
+    "version": 1,
+    "description": "Bing's verification record: a CNAME named after the code Bing shows.",
+    "records": [
+        { "type": "CNAME", "host": "%verification%", "pointsTo": "verify.bing.com", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "verification",
+        "docs": "https://www.bing.com/webmasters/help/add-and-verify-site-12184f8b",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification_name", "example": "0123456789abcdef0123456789abcdef" }
+        }
+    }
+}

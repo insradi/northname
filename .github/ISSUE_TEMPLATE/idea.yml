@@ -1,0 +1,10 @@
+name: An idea, or a question
+description: Something missing, something that could be better, something that isn't clear
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to do, or to know?
+      description: What for matters more than how. If you would write it yourself, say so.
+    validations:
+      required: true

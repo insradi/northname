@@ -1,0 +1,16 @@
+{
+    "serviceId": "substack",
+    "serviceName": "Substack",
+    "version": 1,
+    "description": "A Substack publication on a name under the domain, such as www or newsletter.",
+    "hostRequired": true,
+    "records": [
+        { "type": "CNAME", "host": "@", "pointsTo": "target.substack-custom-domains.com", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://support.substack.com/hc/en-us/articles/360051222571-How-do-I-set-up-my-custom-domain-on-Substack",
+        "checked": "2026-09-28",
+        "variables": {}
+    }
+}

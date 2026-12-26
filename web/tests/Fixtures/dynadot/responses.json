@@ -1,0 +1,311 @@
+{
+    "_comment": "Dynadot api3.json responses. The error shapes, list_domain and tld_price were recorded from the sandbox on 2026-09-16; the success shapes follow Dynadot's API v3 documentation and are confirmed by the opt-in sandbox test.",
+
+    "search_available": {
+        "SearchResponse": {
+            "ResponseCode": "0",
+            "Status": "success",
+            "SearchResults": [
+                { "DomainName": "northname-probe-a9f3.com", "Available": "yes", "Price": "9.50 in EUR" }
+            ]
+        }
+    },
+    "search_taken": {
+        "SearchResponse": {
+            "ResponseCode": "0",
+            "Status": "success",
+            "SearchResults": [
+                { "DomainName": "google.com", "Available": "no" }
+            ]
+        }
+    },
+    "search_premium": {
+        "SearchResponse": {
+            "ResponseCode": "0",
+            "SearchResults": [
+                { "DomainName": "kahvi.com", "Status": "success", "Available": "yes", "Price": "Registration Price: 2500.00 in EUR and Renewal price: 95.00 in EUR and Domain is a Premium Domain" }
+            ]
+        }
+    },
+    "search_not_premium": {
+        "SearchResponse": {
+            "ResponseCode": "0",
+            "SearchResults": [
+                { "DomainName": "coffee.com", "Status": "success", "Available": "yes", "Price": "Registration Price: 9.50 in EUR and Renewal price: 11.00 in EUR and Domain is not a Premium Domain" }
+            ]
+        }
+    },
+    "search_too_many": {
+        "SearchResponse": {
+            "ResponseCode": "-1",
+            "Status": "error",
+            "Error": "too many domains entered, please search one domain per command"
+        }
+    },
+
+    "register_success": {
+        "RegisterResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "DomainName": "uusinimi.com",
+            "Expiration": 1789516800000
+        }
+    },
+    "renew_success": {
+        "RenewResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "DomainName": "uusinimi.com",
+            "Expiration": "1821052800000"
+        }
+    },
+    "transfer_order": {
+        "TransferResponse": {
+            "ResponseCode": 0,
+            "Status": "order created",
+            "DomainName": "siirto.com",
+            "OrderId": "7781234"
+        }
+    },
+
+    "domain_info_owned": {
+        "DomainInfoResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "DomainInfo": {
+                "Name": "uusinimi.com",
+                "Expiration": "1789516800000",
+                "Registration": "1758067200000",
+                "NameServerSettings": {
+                    "Type": "Name Servers",
+                    "NameServers": [
+                        { "ServerName": "ns1.northname.example" },
+                        { "ServerName": "ns2.northname.example" },
+                        { "ServerName": "" }
+                    ]
+                },
+                "Locked": "yes",
+                "Disabled": "no",
+                "Privacy": "none",
+                "isForSale": "no",
+                "Status": "active"
+            }
+        }
+    },
+    "domain_info_private": {
+        "DomainInfoResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "DomainInfo": { "Name": "uusinimi.com", "Expiration": "1789516800000", "Locked": "yes", "Privacy": "full", "Status": "active" }
+        }
+    },
+    "domain_info_partly_private": {
+        "DomainInfoResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "DomainInfo": { "Name": "uusinimi.com", "Expiration": "1789516800000", "Locked": "yes", "Privacy": "partial", "Status": "active" }
+        }
+    },
+    "domain_info_silent": {
+        "DomainInfoResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "DomainInfo": { "Name": "uusinimi.com", "Expiration": "1789516800000", "Locked": "yes", "Status": "active" }
+        }
+    },
+    "set_privacy_success": {
+        "SetPrivacyResponse": { "ResponseCode": "0", "Status": "success" }
+    },
+    "set_privacy_unsupported": {
+        "SetPrivacyResponse": { "ResponseCode": "-1", "Status": "error", "Error": "unsupported options" }
+    },
+    "domain_info_not_found": {
+        "DomainInfoResponse": {
+            "ResponseCode": "-1",
+            "Status": "error",
+            "Error": "could not find domain in your account"
+        }
+    },
+
+    "set_ns_success": {
+        "SetNsResponse": { "ResponseCode": 0, "Status": "success" }
+    },
+    "lock_success": {
+        "LockDomainResponse": { "ResponseCode": 0, "Status": "success" }
+    },
+    "unlock_refused": {
+        "GetTransferAuthCodeResponse": { "ResponseCode": "-1", "Status": "error", "Error": "you need to agree to the api skip lock agreement first" }
+    },
+    "domain_info_unlocked": {
+        "DomainInfoResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "DomainInfo": { "Name": "uusinimi.com", "Expiration": "1789516800000", "Locked": "no", "Privacy": "none", "Status": "active" }
+        }
+    },
+    "lock_already": {
+        "LockDomainResponse": {
+            "ResponseCode": "-1",
+            "Status": "error",
+            "Error": "this domain has been locked already: uusinimi.com"
+        }
+    },
+
+    "auth_code_success": {
+        "GetTransferAuthCodeResponse": { "ResponseCode": 0, "Status": "success", "AuthCode": "Xk7-Transfer-Key" }
+    },
+    "auth_code_not_found": {
+        "GetTransferAuthCodeResponse": {
+            "ResponseCode": "-1",
+            "Status": "error",
+            "Error": "could not find domain in your account or domain expired for more than 30 days."
+        }
+    },
+
+    "list_domain_empty": {
+        "ListDomainInfoResponse": { "ResponseCode": 0, "Status": "success", "MainDomains": [] }
+    },
+    "list_domain": {
+        "ListDomainInfoResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "MainDomains": [
+                { "Name": "uusinimi.com", "Expiration": "1789516800000", "Registration": "1758067200000", "Locked": "yes", "Status": "active" }
+            ]
+        }
+    },
+    "list_domain_account": {
+        "ListDomainInfoResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "MainDomains": [
+                {
+                    "Name": "Uusinimi.com",
+                    "Expiration": "1789516800000",
+                    "Registration": "1758067200000",
+                    "NameServerSettings": {
+                        "Type": "Name Servers",
+                        "NameServers": [{ "ServerName": "ns1.northname.example" }, { "ServerName": "ns2.northname.example" }, { "ServerName": "" }]
+                    },
+                    "Locked": "yes",
+                    "Privacy": "full",
+                    "RenewOption": "no renew option",
+                    "Status": "active"
+                },
+                {
+                    "Name": "parkki.com",
+                    "Expiration": "1789516800000",
+                    "Registration": "1758067200000",
+                    "NameServerSettings": { "Type": "Dynadot Parking", "WithAds": "No" },
+                    "Locked": "no",
+                    "RenewOption": "auto renew",
+                    "Status": "active"
+                },
+                {
+                    "Name": "vieras.com",
+                    "Expiration": "1789516800000",
+                    "Registration": "1758067200000",
+                    "NameServerSettings": { "Type": "Name Servers" },
+                    "Locked": "yes",
+                    "Status": "active"
+                }
+            ]
+        }
+    },
+
+    "create_contact_success": {
+        "CreateContactResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "CreateContactContent": { "ContactId": 3084 }
+        }
+    },
+    "create_contact_missing_name": {
+        "CreateContactResponse": { "ResponseCode": "-1", "Status": "error", "Error": "missing name" }
+    },
+    "set_whois_success": {
+        "SetWhoisResponse": { "ResponseCode": 0, "Status": "success" }
+    },
+    "edit_contact_success": {
+        "EditContactResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "EditContactContent": { "ContactId": 3084 }
+        }
+    },
+    "set_dnssec_success": {
+        "SetDnssecResponse": { "ResponseCode": 0, "Status": "success" }
+    },
+    "clear_dnssec_success": {
+        "ClearDnssecResponse": { "ResponseCode": 0, "Status": "success" }
+    },
+
+    "transfer_status_waiting": {
+        "GetTransferStatusResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "TransferList": [ { "OrderId": "7781234", "TransferStatus": "waiting" } ]
+        }
+    },
+    "transfer_status_approved": {
+        "GetTransferStatusResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "TransferList": [ { "OrderId": "7781234", "TransferStatus": "approved" } ]
+        }
+    },
+    "transfer_status_none": {
+        "GetTransferStatusResponse": {
+            "ResponseCode": "-1",
+            "Status": "error",
+            "Error": "can not find transferring order for siirto.com"
+        }
+    },
+    "transfer_away_mixed": {
+        "GetTransferStatusResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "TransferList": [
+                { "OrderId": "9900001", "TransferStatus": "waiting" },
+                { "OrderId": "9900002", "TransferStatus": "denied" },
+                { "OrderId": "9900003", "TransferStatus": "something new" }
+            ]
+        }
+    },
+    "authorize_transfer_away_success": {
+        "AuthorizeTransferAwayResponse": { "ResponseCode": 0, "Status": "success" }
+    },
+
+    "account_balance": {
+        "GetAccountBalanceResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "BalanceList": [
+                { "Currency": "USD", "Amount": "120.00" },
+                { "Currency": "EUR", "Amount": "18.40" }
+            ]
+        }
+    },
+    "account_balance_healthy": {
+        "GetAccountBalanceResponse": {
+            "ResponseCode": 0,
+            "Status": "success",
+            "BalanceList": [
+                { "Currency": "EUR", "Amount": "950.00" }
+            ]
+        }
+    },
+
+    "unknown_command": {
+        "Response": { "ResponseCode": "-1", "Error": "incorrect command name" }
+    },
+    "rate_limited": {
+        "Response": { "ResponseCode": "-1", "Error": "too many requests, please slow down" }
+    },
+    "bad_key": {
+        "Response": { "ResponseCode": "-1", "Error": "invalid api key or the ip is not allowed" }
+    },
+    "no_balance": {
+        "RegisterResponse": { "ResponseCode": "-1", "Status": "error", "Error": "not enough account balance" }
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "serviceId": "spf",
+    "serviceName": "SPF",
+    "version": 1,
+    "description": "Adds senders to the domain's SPF record, or makes one. Mechanisms already there are kept.",
+    "records": [
+        { "type": "SPFM", "host": "@", "spfRules": "%rules%" }
+    ],
+    "northname": {
+        "category": "security",
+        "docs": "https://www.rfc-editor.org/rfc/rfc7208",
+        "checked": "2026-09-28",
+        "variables": {
+            "rules": { "kind": "spf_rules", "example": "include:_spf.google.com include:spf.example.net" }
+        }
+    }
+}

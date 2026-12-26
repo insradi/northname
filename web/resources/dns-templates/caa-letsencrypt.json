@@ -1,0 +1,15 @@
+{
+    "serviceId": "caa-letsencrypt",
+    "serviceName": "CAA: Let's Encrypt",
+    "version": 1,
+    "description": "Allows Let's Encrypt to issue certificates for the domain, and no certificate authority that isn't named in a CAA record.",
+    "records": [
+        { "type": "CAA", "host": "@", "data": "0 issue \"letsencrypt.org\"", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "security",
+        "docs": "https://letsencrypt.org/docs/caa/",
+        "checked": "2026-09-28",
+        "variables": {}
+    }
+}

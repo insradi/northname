@@ -1,0 +1,27 @@
+{
+    "serviceId": "mailbox-org",
+    "serviceName": "mailbox.org",
+    "version": 1,
+    "description": "Email for the domain with mailbox.org: the ownership record, the four MX records, SPF and the four DKIM records.",
+    "records": [
+        { "type": "TXT", "host": "%verificationName%", "data": "%verificationValue%", "ttl": 3600, "txtConflictMatchingMode": "All" },
+        { "type": "MX", "host": "@", "pointsTo": "mxext1.mailbox.org", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "mxext2.mailbox.org", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "mxext3.mailbox.org", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "mxext4.mailbox.org", "priority": 10, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:mailbox.org" },
+        { "type": "CNAME", "host": "MBO0001._domainkey", "pointsTo": "MBO0001._domainkey.mailbox.org", "ttl": 3600 },
+        { "type": "CNAME", "host": "MBO0002._domainkey", "pointsTo": "MBO0002._domainkey.mailbox.org", "ttl": 3600 },
+        { "type": "CNAME", "host": "MBO0003._domainkey", "pointsTo": "MBO0003._domainkey.mailbox.org", "ttl": 3600 },
+        { "type": "CNAME", "host": "MBO0004._domainkey", "pointsTo": "MBO0004._domainkey.mailbox.org", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://kb.mailbox.org/en/private/custom-domains/using-emails-with-a-custom-domain/",
+        "checked": "2026-09-28",
+        "variables": {
+            "verificationName": { "kind": "verification_name", "optional": true, "example": "p30oe995fc9105322345b6277ac3b1i2eb45106j5j7" },
+            "verificationValue": { "kind": "verification_value", "optional": true, "example": "5ahgui6nsdj5kkk666l333m7m7k7n5k6nnnn5bb4" }
+        }
+    }
+}

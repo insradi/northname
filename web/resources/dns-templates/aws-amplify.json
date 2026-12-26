@@ -1,0 +1,21 @@
+{
+    "serviceId": "aws-amplify",
+    "serviceName": "AWS Amplify Hosting",
+    "version": 1,
+    "description": "An AWS Amplify app on a name under the domain: its CNAME and the certificate validation record Amplify shows.",
+    "hostRequired": true,
+    "records": [
+        { "type": "CNAME", "host": "@", "pointsTo": "%target%", "ttl": 3600 },
+        { "type": "CNAME", "host": "%validationName%", "pointsTo": "%validationTarget%", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://docs.aws.amazon.com/amplify/latest/userguide/to-add-a-custom-domain-managed-by-a-third-party-dns-provider.html",
+        "checked": "2026-09-28",
+        "variables": {
+            "target": { "kind": "target", "example": "d1234abcdefgh.cloudfront.net" },
+            "validationName": { "kind": "verification_name", "optional": true, "example": "_c3e2d7eaf1e656b73f46cd6980fdc0e" },
+            "validationTarget": { "kind": "verification_target", "optional": true, "example": "_05a2b19ab8d3ca80a3a1c4bff8a2fbb6.acm-validations.aws" }
+        }
+    }
+}

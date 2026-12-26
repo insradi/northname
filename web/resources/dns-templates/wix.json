@@ -1,0 +1,19 @@
+{
+    "serviceId": "wix",
+    "serviceName": "Wix",
+    "version": 1,
+    "description": "A Wix website on the domain, connected by pointing: the A record and the www record Wix shows.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "%ip%", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "%target%", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://support.wix.com/en/article/connecting-a-domain-to-wix-using-the-pointing-method",
+        "checked": "2026-09-28",
+        "variables": {
+            "ip": { "kind": "ip", "example": "185.230.63.107" },
+            "target": { "kind": "target", "example": "cdn1.wix.com" }
+        }
+    }
+}

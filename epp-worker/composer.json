@@ -1,0 +1,43 @@
+{
+    "name": "northname/epp-worker",
+    "description": "The .fi worker of Northname: takes jobs from the app over a signed API and carries them out at Traficom, over EPP.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-sodium": "*"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.24",
+        "opis/json-schema": "^2.4",
+        "pestphp/pest": "^4.1",
+        "phpstan/phpstan": "^2.1"
+    },
+    "suggest": {
+        "ext-pcntl": "Lets the worker log out cleanly when systemd stops it."
+    },
+    "autoload": {
+        "psr-4": {
+            "Northname\\EppWorker\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform-check": true,
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

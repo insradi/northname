@@ -1,0 +1,17 @@
+{
+    "serviceId": "keybase",
+    "serviceName": "Keybase",
+    "version": 1,
+    "description": "Keybase's proof that the domain is yours.",
+    "records": [
+        { "type": "TXT", "host": "_keybase", "data": "keybase-site-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "All" }
+    ],
+    "northname": {
+        "category": "verification",
+        "docs": "https://book.keybase.io/account#proofs",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "strip": "keybase-site-verification=", "example": "Ab12Cd34Ef56Gh78Ij90Kl12Mn34Op56Qr78St90Uv" }
+        }
+    }
+}

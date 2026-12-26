@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://northname.example/protocol/node/v1/heartbeat.request.schema.json",
+  "title": "Heartbeat (worker to server)",
+  "description": "POST /internal/node/v1/heartbeat, every 30 seconds. See docs/node-protocol.md.",
+  "type": "object",
+  "required": ["worker_version", "epp"],
+  "additionalProperties": false,
+  "properties": {
+    "worker_version": { "type": "string", "maxLength": 50 },
+    "environment": {
+      "description": "The Traficom environment the worker is configured for right now.",
+      "enum": ["test", "production", null]
+    },
+    "epp": {
+      "type": "object",
+      "required": ["connected"],
+      "additionalProperties": false,
+      "properties": {
+        "connected": { "type": "boolean", "description": "Logged in to the EPP server with a live session." },
+        "error": { "type": ["string", "null"], "maxLength": 255, "description": "Last connection problem. Never credentials." }
+      }
+    },
+    "config_public_key": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9+/]{43}=$",
+      "description": "The worker's X25519 public key (base64) that secrets are sealed with."
+    }
+  }
+}

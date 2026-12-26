@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://northname.example/protocol/node/v1/poll-message.request.schema.json",
+  "title": "Registry poll message (worker to server)",
+  "description": "POST /internal/node/v1/poll-messages, one message from the EPP poll queue (P26). The worker acknowledges the message at the registry only after server answered 200 {status: accepted|duplicate}, so nothing is lost if server can't be reached. See docs/node-protocol.md.",
+  "type": "object",
+  "required": ["message_id", "text"],
+  "additionalProperties": false,
+  "properties": {
+    "message_id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,100}$", "description": "The registry's msgQ id; unique, so a repeated delivery is recognised." },
+    "queued_at": { "type": ["string", "null"], "format": "date-time" },
+    "text": { "type": "string", "maxLength": 500, "description": "The registry's message, e.g. 'Domain created', 'Contact updated'." },
+    "object": { "type": ["string", "null"], "maxLength": 253, "description": "The object the message is about: a domain name or a contact ID." },
+    "remaining": { "type": ["integer", "null"], "minimum": 0, "description": "Messages left in the queue, as the registry counted them." }
+  }
+}

@@ -1,0 +1,17 @@
+{
+    "serviceId": "framer",
+    "serviceName": "Framer",
+    "version": 1,
+    "description": "A Framer site on the domain: the two A records and www.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "31.43.160.6", "ttl": 3600 },
+        { "type": "A", "host": "@", "pointsTo": "31.43.161.6", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "sites.framer.app", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://www.framer.com/help/articles/how-to-connect-a-custom-domain/",
+        "checked": "2026-09-28",
+        "variables": {}
+    }
+}

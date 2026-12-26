@@ -1,0 +1,17 @@
+{
+    "serviceId": "big-cartel",
+    "serviceName": "Big Cartel",
+    "version": 1,
+    "description": "A Big Cartel shop at www on the domain.",
+    "records": [
+        { "type": "CNAME", "host": "www", "pointsTo": "%site%.bigcartel.com", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://www.bigcartel.com/resources/help/topic/custom-domains",
+        "checked": "2026-09-28",
+        "variables": {
+            "site": { "kind": "site", "example": "yourshop" }
+        }
+    }
+}

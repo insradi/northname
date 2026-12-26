@@ -1,0 +1,20 @@
+{
+    "serviceId": "carrd",
+    "serviceName": "Carrd",
+    "version": 1,
+    "description": "A Carrd site on the domain: the two addresses Carrd shows when you publish, and www pointing to the domain.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "%ip1%", "ttl": 3600 },
+        { "type": "A", "host": "@", "pointsTo": "%ip2%", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "@", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://carrd.co/docs/sites/using-a-custom-domain",
+        "checked": "2026-09-28",
+        "variables": {
+            "ip1": { "kind": "ip", "example": "192.0.2.10" },
+            "ip2": { "kind": "ip", "optional": true, "example": "192.0.2.11" }
+        }
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "serviceId": "microsoft-365",
+    "serviceName": "Microsoft 365",
+    "version": 1,
+    "description": "Email for the domain with Microsoft 365 (Exchange Online): the verification record, MX, autodiscover, SPF and the two DKIM records.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "MS=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" },
+        { "type": "MX", "host": "@", "pointsTo": "%mx%", "priority": 0, "ttl": 3600 },
+        { "type": "CNAME", "host": "autodiscover", "pointsTo": "autodiscover.outlook.com", "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:spf.protection.outlook.com" },
+        { "type": "CNAME", "host": "selector1._domainkey", "pointsTo": "%dkim1%", "ttl": 3600 },
+        { "type": "CNAME", "host": "selector2._domainkey", "pointsTo": "%dkim2%", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://learn.microsoft.com/en-us/microsoft-365/admin/get-help-with-domains/create-dns-records-at-any-dns-hosting-provider",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "optional": true, "strip": "MS=", "example": "ms12345678" },
+            "mx": { "kind": "mx", "example": "contoso-com.mail.protection.outlook.com" },
+            "dkim1": { "kind": "dkim_target", "optional": true, "example": "selector1-contoso-com._domainkey.contoso.onmicrosoft.com" },
+            "dkim2": { "kind": "dkim_target", "optional": true, "example": "selector2-contoso-com._domainkey.contoso.onmicrosoft.com" }
+        }
+    }
+}

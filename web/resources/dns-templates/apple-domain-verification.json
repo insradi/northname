@@ -1,0 +1,17 @@
+{
+    "serviceId": "apple-domain-verification",
+    "serviceName": "Apple domain verification",
+    "version": 1,
+    "description": "Apple's domain verification record, for example for Apple Business Connect.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "apple-domain-verification=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" }
+    ],
+    "northname": {
+        "category": "verification",
+        "docs": "https://support.apple.com/guide/apple-business-connect/verify-a-domain-abcb1b3b2bb3/web",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "strip": "apple-domain-verification=", "example": "Ab12Cd34Ef56Gh78" }
+        }
+    }
+}

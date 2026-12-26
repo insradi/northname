@@ -1,0 +1,79 @@
+{
+    "TldPriceResponse": {
+        "ResponseCode": 0,
+        "Status": "success",
+        "PriceLevel": "Regular Account",
+        "Currency": "EUR",
+        "TldPrice": [
+            {
+                "Tld": ".com",
+                "Usage": "Usage",
+                "IDN": "Yes",
+                "Restrictions": "--",
+                "OnSale": "No",
+                "Privacy": "Yes",
+                "Price": {
+                    "Unit": "(Price/1 year)",
+                    "Register": "9.50",
+                    "Renew": "11.00",
+                    "Transfer": "9.50",
+                    "Restore": "78.00"
+                },
+                "GracePeriod": {
+                    "Unit": "(Grace Period/days)",
+                    "Renew": "30",
+                    "Delete": "5",
+                    "Restore": "30"
+                },
+                "maxDuration": 10,
+                "minDuration": 1
+            },
+            {
+                "Tld": ".org",
+                "Usage": "Usage",
+                "IDN": "Yes",
+                "Restrictions": "--",
+                "OnSale": "No",
+                "Privacy": "Yes",
+                "Price": {
+                    "Unit": "(Price/1 year)",
+                    "Register": "12.25",
+                    "Renew": "13.75",
+                    "Transfer": "12.25",
+                    "Restore": "85.00"
+                },
+                "GracePeriod": {
+                    "Unit": "(Grace Period/days)",
+                    "Renew": "45",
+                    "Delete": "5",
+                    "Restore": "30"
+                },
+                "maxDuration": 10,
+                "minDuration": 1
+            },
+            {
+                "Tld": ".zone",
+                "Usage": "Usage",
+                "IDN": "No",
+                "Restrictions": "--",
+                "OnSale": "No",
+                "Privacy": "No",
+                "Price": {
+                    "Unit": "(Price/1 year)",
+                    "Register": "28.00",
+                    "Renew": "30.00",
+                    "Transfer": "28.00",
+                    "Restore": "90.00"
+                },
+                "GracePeriod": {
+                    "Unit": "(Grace Period/days)",
+                    "Renew": "30",
+                    "Delete": "5",
+                    "Restore": "30"
+                },
+                "maxDuration": 10,
+                "minDuration": 1
+            }
+        ]
+    }
+}

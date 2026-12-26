@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://northname.example/protocol/node/v1/lease.response.schema.json",
+  "title": "Leased jobs (server to worker)",
+  "type": "object",
+  "required": ["jobs"],
+  "properties": {
+    "jobs": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "command", "payload", "lease_token", "lease_expires_at", "deadline_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "enum": ["epp", "config"] },
+          "command": { "type": "string", "description": "See commands.schema.json for the payload of each command." },
+          "payload": { "type": "object" },
+          "lease_token": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "lease_expires_at": { "type": "string", "format": "date-time", "description": "Report the result before this, or the job is taken back." },
+          "deadline_at": { "type": ["string", "null"], "format": "date-time", "description": "After this, nobody waits for the result any more." }
+        }
+      }
+    }
+  }
+}

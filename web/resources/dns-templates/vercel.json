@@ -1,0 +1,16 @@
+{
+    "serviceId": "vercel",
+    "serviceName": "Vercel",
+    "version": 1,
+    "description": "A Vercel project on the domain: the A record for the domain itself, and www.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "76.76.21.21", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "cname.vercel-dns.com", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "hosting",
+        "docs": "https://vercel.com/docs/domains/working-with-domains/add-a-domain",
+        "checked": "2026-09-28",
+        "variables": {}
+    }
+}

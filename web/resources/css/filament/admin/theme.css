@@ -1,0 +1,51 @@
+/* Northname's admin (P45): Filament's own theme in Northname's type. The colours are set in AdminPanelProvider from
+   the storefront's tokens (resources/css/storefront.css), and the fonts are the storefront's, downloaded at build time
+   and served from this site: the admin, like every other page, loads nothing from another host. */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* Headings in the storefront's display face. */
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-modal-heading,
+.fi-simple-header-heading,
+.fi-wi-stats-overview-stat-value {
+    font-family: 'Familjen Grotesk', var(--font-family), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+}
+
+/* Sidebar groups set like the storefront's small labels: mono, spaced capitals. */
+.fi-sidebar-group-label {
+    font-family: var(--mono-font-family), ui-monospace, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* The line that says that this is a demo (P76). */
+.nn-demo-mark {
+    padding: 0.6rem 1rem;
+    border-bottom: 3px solid #9b4332;
+    background: #f2e1dc;
+    color: #102029;
+    font-size: 0.9rem;
+}
+.nn-demo-mark a {
+    margin-inline-start: 0.5rem;
+    font-weight: 600;
+    text-decoration: underline;
+}
+.nn-version {
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+/* Money and counts line up in columns. */
+.fi-ta-text,
+.fi-in-text,
+.fi-wi-stats-overview-stat-value {
+    font-variant-numeric: tabular-nums;
+}

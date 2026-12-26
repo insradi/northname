@@ -1,0 +1,23 @@
+{
+    "serviceId": "migadu",
+    "serviceName": "Migadu",
+    "version": 1,
+    "description": "Email for the domain with Migadu: the verification record, MX, SPF and the three DKIM records.",
+    "records": [
+        { "type": "TXT", "host": "@", "data": "hosted-email-verify=%verification%", "ttl": 3600, "txtConflictMatchingMode": "None" },
+        { "type": "MX", "host": "@", "pointsTo": "aspmx1.migadu.com", "priority": 10, "ttl": 3600 },
+        { "type": "MX", "host": "@", "pointsTo": "aspmx2.migadu.com", "priority": 20, "ttl": 3600 },
+        { "type": "SPFM", "host": "@", "spfRules": "include:spf.migadu.com" },
+        { "type": "CNAME", "host": "key1._domainkey", "pointsTo": "key1.%domain%._domainkey.migadu.com", "ttl": 3600 },
+        { "type": "CNAME", "host": "key2._domainkey", "pointsTo": "key2.%domain%._domainkey.migadu.com", "ttl": 3600 },
+        { "type": "CNAME", "host": "key3._domainkey", "pointsTo": "key3.%domain%._domainkey.migadu.com", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "email",
+        "docs": "https://migadu.com/guides/",
+        "checked": "2026-09-28",
+        "variables": {
+            "verification": { "kind": "verification", "optional": true, "strip": "hosted-email-verify=", "example": "abcd1234" }
+        }
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "serviceId": "ecwid",
+    "serviceName": "Ecwid Instant Site",
+    "version": 1,
+    "description": "An Ecwid Instant Site on the domain: the address Ecwid shows, and www pointing to the domain.",
+    "records": [
+        { "type": "A", "host": "@", "pointsTo": "%ip%", "ttl": 3600 },
+        { "type": "CNAME", "host": "www", "pointsTo": "@", "ttl": 3600 }
+    ],
+    "northname": {
+        "category": "sites",
+        "docs": "https://support.ecwid.com/hc/en-us/articles/115004519425-Connecting-a-third-party-domain-to-your-Instant-Site",
+        "checked": "2026-09-28",
+        "variables": {
+            "ip": { "kind": "ip", "example": "34.193.83.23" }
+        }
+    }
+}

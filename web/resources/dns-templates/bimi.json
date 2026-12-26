@@ -1,0 +1,17 @@
+{
+    "serviceId": "bimi",
+    "serviceName": "BIMI",
+    "version": 1,
+    "description": "Shows your logo beside your email in inboxes that support BIMI. Needs DMARC at quarantine or reject.",
+    "records": [
+        { "type": "TXT", "host": "default._bimi", "data": "v=BIMI1; l=%logo%", "ttl": 3600, "txtConflictMatchingMode": "Prefix", "txtConflictMatchingPrefix": "v=BIMI1" }
+    ],
+    "northname": {
+        "category": "security",
+        "docs": "https://bimigroup.org/implementation-guide/",
+        "checked": "2026-09-28",
+        "variables": {
+            "logo": { "kind": "logo_url", "example": "https://example.com/logo.svg" }
+        }
+    }
+}

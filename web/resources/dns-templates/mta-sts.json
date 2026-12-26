@@ -1,0 +1,21 @@
+{
+    "serviceId": "mta-sts",
+    "serviceName": "MTA-STS and TLS reports",
+    "version": 1,
+    "description": "Asks other mail servers to deliver to the domain only over verified TLS, and where to report failures. The policy file itself is served by the host you name.",
+    "records": [
+        { "type": "TXT", "host": "_mta-sts", "data": "v=STSv1; id=%id%", "ttl": 3600, "txtConflictMatchingMode": "Prefix", "txtConflictMatchingPrefix": "v=STSv1" },
+        { "type": "CNAME", "host": "mta-sts", "pointsTo": "%policyHost%", "ttl": 3600 },
+        { "type": "TXT", "host": "_smtp._tls", "data": "v=TLSRPTv1; rua=mailto:%report%", "ttl": 3600, "txtConflictMatchingMode": "Prefix", "txtConflictMatchingPrefix": "v=TLSRPTv1" }
+    ],
+    "northname": {
+        "category": "security",
+        "docs": "https://www.rfc-editor.org/rfc/rfc8461",
+        "checked": "2026-09-28",
+        "variables": {
+            "id": { "kind": "policy_id", "example": "20260928" },
+            "policyHost": { "kind": "policy_host", "example": "mta-sts.example.net" },
+            "report": { "kind": "report_email", "strip": "mailto:", "example": "tls-reports@example.com" }
+        }
+    }
+}
